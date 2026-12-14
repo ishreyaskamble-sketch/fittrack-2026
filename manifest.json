@@ -1,0 +1,12 @@
+{
+  "id": "/fittrack-2026/",
+  "name": "FitTrack 2026",
+  "short_name": "FitTrack",
+  "description": "Your personal fitness and activity tracker",
+  "start_url": "/fittrack-2026/",
+  "scope": "/fittrack-2026/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d18",
+  "theme_color": "#080d18"
+}
