@@ -1208,7 +1208,6 @@ function renderPage(page){
     case "notifications":renderNotices();break;
     case "profile":renderProfile();break;
     case "settings":applyTheme();break;
-    case "premium":break;
   }
 }
 
@@ -1250,9 +1249,3 @@ displayStopwatch();
 setInterval(checkReminders,30000);
 
 console.log("FitTrack Ultra 2026 loaded successfully.");
-
-/* PREMIUM PREVIEW — no payments or personal data collected */
-$("premiumNotify")?.addEventListener("click",()=>{
-  setText("premiumMessage","Thanks for your interest! Premium is still being developed. No details were collected.");
-  toast("Premium preview noted — no payment taken.");
-});

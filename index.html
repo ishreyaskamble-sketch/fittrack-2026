@@ -2,22 +2,13 @@
 <html lang="en">
 
   <head>
-    <meta name="description" content="FitTrack 2026 is your all-in-one fitness tracker. Track daily activity, workouts, hydration, sleep, nutrition and fitness goals in one place.">
-<meta property="og:title" content="FitTrack 2026 - Fitness Tracker">
-<meta property="og:description" content="Track workouts, monitor progress and build healthy habits with FitTrack 2026.">
-<meta property="og:url" content="https://ishreyaskamble-sketch.github.io/fittrack-2026/">
-<meta property="og:type" content="website">
-    <meta name="keywords" content="FitTrack 2026, fitness tracker, workout planner">
-<meta name="author" content="Shreyas Kamble">
-<meta name="robots" content="index, follow">
-<title>FitTrack 2026 – Fitness Tracker, Workout & Health Dashboard</title>
     <meta charset="UTF-8">
-    
+    <title>Untitled</title>
     <link rel="stylesheet" href="./style.css">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#080d18">
+
   </head>
-    
+   <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#080b18"> 
   <body>
   <div class="app-shell">
   <aside class="sidebar" id="sidebar">
@@ -55,7 +46,6 @@
       <a href="#notifications" data-page="notifications"><span>♢</span> Reminders</a>
 
       <div class="nav-label">ACCOUNT</div>
-      <a href="#premium" data-page="premium"><span>✦</span> Premium</a>
       <a href="#profile" data-page="profile"><span>◉</span> Profile</a>
       <a href="#settings" data-page="settings"><span>⚙</span> Settings</a>
     </nav>
@@ -367,21 +357,6 @@
         </article>
       </section>
 
-      <!-- PREMIUM -->
-      <section class="page" id="premium">
-        <div class="page-header"><div><div class="overline">OPTIONAL MEMBERSHIP</div><h1>FitTrack Premium</h1><p>Explore the future of your personal wellness workspace.</p></div><span class="premium-status">PREVIEW · NOT FOR SALE</span></div>
-        <div class="premium-hero">
-          <div class="premium-copy"><span class="hero-tag">✦ MORE INSIGHT. MORE FLEXIBILITY.</span><h2>Your wellness journey,<br>with extra possibilities.</h2><p>Premium is being planned. Your existing free tools remain available, and no payment is collected on this preview page.</p><button class="gradient-btn" id="premiumNotify">NOTIFY ME WHEN READY</button><small id="premiumMessage">No account or payment details needed.</small></div>
-          <div class="premium-visual"><div class="premium-orbit"></div><div class="premium-crystal">✦</div><span class="premium-spark spark-a">✧</span><span class="premium-spark spark-b">✦</span></div>
-        </div>
-        <div class="section-heading"><div><div class="overline">COMPARE YOUR EXPERIENCE</div><h2>Free today. More options later.</h2></div></div>
-        <div class="plan-grid">
-          <article class="plan-card"><span class="plan-label">EVERYDAY</span><h3>Free</h3><div class="plan-price">₹0 <small>/ always</small></div><p class="muted">Your core wellness toolkit.</p><ul><li>Workout and activity logs</li><li>Goals and daily habits</li><li>Hydration and sleep journals</li><li>Basic progress analytics</li><li>Local data backup</li></ul><span class="plan-current">AVAILABLE NOW</span></article>
-          <article class="plan-card plan-featured"><span class="plan-label">EXTRA INSIGHTS</span><h3>Premium</h3><div class="plan-price">Coming soon</div><p class="muted">Optional advanced tools under development.</p><ul><li>Expanded progress reports</li><li>More dashboard customization</li><li>Additional workout templates</li><li>Downloadable reports</li><li>Future backup options, if available</li></ul><span class="plan-current plan-soon">PLANNED · NOT AVAILABLE YET</span></article>
-        </div>
-        <p class="premium-note">FitTrack is a wellness record-keeping tool, not medical advice. Premium features, pricing and availability have not been finalized.</p>
-      </section>
-
       <!-- SETTINGS -->
       <section class="page" id="settings">
         <div class="page-header"><div><div class="overline">APPLICATION CONTROL</div><h1>Settings</h1><p>Customise your FitTrack experience.</p></div></div>
@@ -408,7 +383,15 @@
   Developed with ❤️ by <strong>Shreyas Kamble</strong>
 </footer>
     <script  src="./script.js"></script>
-
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("FitTrack is ready!"))
+      .catch(error => console.error("Service Worker error:", error));
+  });
+}
+</script>
   </body>
   
 </html>
