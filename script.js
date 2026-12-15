@@ -1,1251 +1,1225 @@
-"use strict";
+/* =========================================
+   FITTRACK 2026 — V5 STUDIO
+   Complete application JavaScript
+========================================= */
 
-/* ==========================================
-   FITTRACK ULTRA 2026
-   Complete browser application engine
-========================================== */
+const $ = (id) => document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-};
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+const STORAGE_KEY = "fittrack_2026_v5_data";
 
-const defaults = {
-  profile:{name:"Athlete",email:""},
-  theme:"dark",
-  workouts:[],
-  activities:[],
-  goals:[],
-  water:{},
-  sleep:[],
-  habits:[
-    {id:uid(),name:"Take a movement break",done:false},
-    {id:uid(),name:"Spend time outdoors",done:false},
-    {id:uid(),name:"Drink water regularly",done:false},
-    {id:uid(),name:"Make time to relax",done:false}
+const defaultData = {
+  name: "",
+  theme: "dark",
+  activities: [],
+  habits: [
+    { id: 1, name: "Take a movement break", done: false },
+    { id: 2, name: "Spend time outdoors", done: false },
+    { id: 3, name: "Make time to relax", done: false }
   ],
-  meals:[],
-  journal:[],
-  reminders:[],
-  notices:[],
-  favourites:[],
-  customExercises:[],
-  calendarMonth:new Date().getMonth(),
-  calendarYear:new Date().getFullYear()
+  water: [],
+  moods: [],
+  sleep: [],
+  plans: [],
+  tasks: [],
+  workout: [],
+  completedChallenges: []
 };
 
-function loadData(){
-  try{
-    const saved=JSON.parse(localStorage.getItem("fittrackUltra2026"));
-    if(!saved || typeof saved!=="object") return structuredClone(defaults);
+let data = loadData();
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || typeof saved !== "object") return structuredClone(defaultData);
+
     return {
-      ...structuredClone(defaults),
+      ...structuredClone(defaultData),
       ...saved,
-      profile:{...defaults.profile,...saved.profile},
-      workouts:Array.isArray(saved.workouts)?saved.workouts:[],
-      activities:Array.isArray(saved.activities)?saved.activities:[],
-      goals:Array.isArray(saved.goals)?saved.goals:[],
-      sleep:Array.isArray(saved.sleep)?saved.sleep:[],
-      habits:Array.isArray(saved.habits)?saved.habits:structuredClone(defaults.habits),
-      meals:Array.isArray(saved.meals)?saved.meals:[],
-      journal:Array.isArray(saved.journal)?saved.journal:[],
-      reminders:Array.isArray(saved.reminders)?saved.reminders:[],
-      notices:Array.isArray(saved.notices)?saved.notices:[],
-      favourites:Array.isArray(saved.favourites)?saved.favourites:[],
-      customExercises:Array.isArray(saved.customExercises)?saved.customExercises:[],
-      water:saved.water && typeof saved.water==="object"?saved.water:{}
+      activities: Array.isArray(saved.activities) ? saved.activities : [],
+      habits: Array.isArray(saved.habits) ? saved.habits : [],
+      water: Array.isArray(saved.water) ? saved.water : [],
+      moods: Array.isArray(saved.moods) ? saved.moods : [],
+      sleep: Array.isArray(saved.sleep) ? saved.sleep : [],
+      plans: Array.isArray(saved.plans) ? saved.plans : [],
+      tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
+      workout: Array.isArray(saved.workout) ? saved.workout : [],
+      completedChallenges: Array.isArray(saved.completedChallenges) ? saved.completedChallenges : []
     };
-  }catch(error){
-    console.warn("Could not load saved data:",error);
-    return structuredClone(defaults);
+  } catch (error) {
+    console.error("Could not load FitTrack data:", error);
+    return structuredClone(defaultData);
   }
 }
 
-let data=loadData();
-
-function save(){
-  try{
-    localStorage.setItem("fittrackUltra2026",JSON.stringify(data));
-  }catch(error){
-    toast("Storage is full. Download a backup and clear old records.");
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    showToast("Could not save data. Browser storage may be full.");
   }
 }
 
-function toast(message){
-  const el=$("toast");
-  if(!el) return;
-  el.textContent=message;
-  el.classList.add("show");
-  clearTimeout(toast.timeout);
-  toast.timeout=setTimeout(()=>el.classList.remove("show"),2600);
+function uid() {
+  return Date.now() + Math.floor(Math.random() * 10000);
 }
 
-function setText(id,value){
-  const el=$(id);
-  if(el) el.textContent=value;
+function today() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
-function setHTML(id,value){
-  const el=$(id);
-  if(el) el.innerHTML=value;
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
-function addNotice(message){
-  data.notices.unshift({
-    id:uid(),message,
-    date:new Date().toISOString(),
-    read:false
-  });
-  data.notices=data.notices.slice(0,60);
-  save();
-  renderNotices();
+function showToast(message) {
+  const toast = $("toast");
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(showToast.timeout);
+  showToast.timeout = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2600);
 }
 
-function todayWorkouts(){
-  return data.workouts.filter(x=>x.date===today());
-}
+function formatDate(dateString) {
+  if (!dateString) return "No date";
 
-function todayActivities(){
-  return data.activities.filter(x=>x.date===today());
-}
+  const date = new Date(dateString + "T12:00:00");
 
-function todayWater(){
-  return Number(data.water[today()]||0);
-}
-
-function habitPercent(){
-  if(!data.habits.length) return 0;
-  return Math.round(data.habits.filter(x=>x.done).length/data.habits.length*100);
-}
-
-function totalMinutes(){
-  return [...data.workouts,...data.activities]
-    .reduce((sum,x)=>sum+Number(x.minutes||0),0);
-}
-
-function dateLabel(){
-  return new Date().toLocaleDateString(undefined,{
-    weekday:"long",day:"numeric",month:"long",year:"numeric"
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
   });
 }
 
-/* ==========================================
+function getTodayActivities() {
+  return data.activities.filter(item => item.date === today());
+}
+
+function getTodayWater() {
+  return data.water
+    .filter(item => item.date === today())
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+}
+
+function getTodayHabits() {
+  return data.habits.filter(item => item.done).length;
+}
+
+/* =========================================
    NAVIGATION
-========================================== */
+========================================= */
 
-function showPage(page){
-  const target=$(page);
-  if(!target || !target.classList.contains("page")) page="dashboard";
+function openPage(pageName) {
+  const page = $(pageName);
 
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  $(page).classList.add("active");
+  if (!page || !page.classList.contains("page")) return;
 
-  document.querySelectorAll("#nav a").forEach(a=>{
-    a.classList.toggle("active",a.dataset.page===page);
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.remove("active");
   });
 
-  history.replaceState(null,"","#"+page);
-  $("sidebar")?.classList.remove("mobile-open");
-  renderPage(page);
-  window.scrollTo({top:0,behavior:"smooth"});
-}
+  page.classList.add("active");
 
-document.querySelectorAll("#nav a").forEach(link=>{
-  link.addEventListener("click",event=>{
-    event.preventDefault();
-    showPage(link.dataset.page);
-  });
-});
-
-document.addEventListener("click",event=>{
-  const button=event.target.closest("[data-go]");
-  if(button) showPage(button.dataset.go);
-});
-
-$("openNav")?.addEventListener("click",()=>$("sidebar").classList.add("mobile-open"));
-$("closeNav")?.addEventListener("click",()=>$("sidebar").classList.remove("mobile-open"));
-
-/* ==========================================
-   THEME
-========================================== */
-
-function applyTheme(){
-  document.body.classList.toggle("light-theme",data.theme==="light");
-  setText("themeToggle",data.theme==="dark"?"☼":"☾");
-}
-
-function changeTheme(theme){
-  data.theme=theme;
-  save();
-  applyTheme();
-  toast(theme==="dark"?"Dark mode enabled":"Light mode enabled");
-}
-
-$("themeToggle")?.addEventListener("click",()=>{
-  changeTheme(data.theme==="dark"?"light":"dark");
-});
-$("darkMode")?.addEventListener("click",()=>changeTheme("dark"));
-$("lightMode")?.addEventListener("click",()=>changeTheme("light"));
-
-/* ==========================================
-   DASHBOARD AND CHARTS
-========================================== */
-
-function getDailyMinutes(days){
-  const result=[];
-  for(let i=days-1;i>=0;i--){
-    const d=new Date();
-    d.setDate(d.getDate()-i);
-    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    const total=[...data.workouts,...data.activities]
-      .filter(x=>x.date===key)
-      .reduce((s,x)=>s+Number(x.minutes||0),0);
-    result.push({
-      key,
-      label:d.toLocaleDateString(undefined,{weekday:"short"}),
-      total
-    });
-  }
-  return result;
-}
-
-function renderChart(id,days=7){
-  const el=$(id);
-  if(!el) return;
-  const items=getDailyMinutes(days);
-  const max=Math.max(10,...items.map(x=>x.total));
-
-  el.innerHTML=items.map(x=>{
-    const height=x.total?Math.max(4,x.total/max*100):2;
-    return `<div class="chart-col" title="${escapeHTML(x.key)}: ${x.total} minutes">
-      <span>${x.total||""}</span>
-      <div class="chart-bar" style="height:${height}%"></div>
-      <small>${escapeHTML(x.label)}</small>
-    </div>`;
-  }).join("");
-}
-
-function renderRecent(){
-  const records=[
-    ...data.workouts.map(x=>({...x,type:"Workout",icon:"◈"})),
-    ...data.activities.map(x=>({...x,type:"Activity",icon:"⌁"}))
-  ].sort((a,b)=>new Date(b.created||b.date)-new Date(a.created||a.date)).slice(0,6);
-
-  setHTML("recentActivity",records.length?records.map(x=>`
-    <div class="record-item">
-      <div><strong>${x.icon} ${escapeHTML(x.name)}</strong>
-      <small>${escapeHTML(x.type)} · ${escapeHTML(x.date)}</small></div>
-      <b>${Number(x.minutes||0)} min</b>
-    </div>`).join(""):`<p class="muted">No activity recorded yet.</p>`);
-}
-
-function renderDashboard(){
-  const name=data.profile.name||"Athlete";
-  setText("welcomeName",name);
-  setText("sideUser",name);
-  setText("topUser",name.charAt(0).toUpperCase());
-  setText("dateNow",dateLabel());
-  setText("todayLabel",today());
-
-  setText("dashWorkouts",todayWorkouts().length);
-  setText("dashMinutes",[
-    ...todayWorkouts(),...todayActivities()
-  ].reduce((s,x)=>s+Number(x.minutes||0),0));
-  setText("dashWater",todayWater());
-  setText("dashHabits",habitPercent()+"%");
-  setText("ringPercent",habitPercent()+"%");
-
-  const ring=$("habitRing");
-  if(ring) ring.style.setProperty("--progress",habitPercent()+"%");
-
-  setText("ringDescription",
-    habitPercent()===100?"You've completed today's habits!":"Every small step counts."
-  );
-
-  renderChart("dashChart",Number($("chartRange")?.value||7));
-  renderRecent();
-}
-
-$("chartRange")?.addEventListener("change",()=>{
-  renderChart("dashChart",Number($("chartRange").value));
-});
-
-/* ==========================================
-   TRAINING STUDIO
-========================================== */
-
-const categories=[
-  {name:"Cardio",icon:"🏃",description:"Walking, cycling and active play"},
-  {name:"Strength",icon:"💪",description:"Bodyweight and resistance ideas"},
-  {name:"Mobility",icon:"🧘",description:"Stretching and comfortable movement"},
-  {name:"Relaxation",icon:"🌿",description:"Gentle recovery and calm sessions"}
-];
-
-function renderCategories(){
-  setHTML("trainingCategories",categories.map(c=>`
-    <button class="category-card" data-category="${c.name}">
-      <span>${c.icon}</span><strong>${c.name}</strong><small>${c.description}</small>
-    </button>`).join(""));
-}
-
-$("trainingCategories")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-category]");
-  if(!btn) return;
-  showPage("library");
-  $("exerciseCategory").value=btn.dataset.category;
-  renderExercises();
-});
-
-function saveWorkout(name,minutes,category){
-  if(!name || !Number.isFinite(minutes) || minutes<1 || minutes>1440){
-    toast("Enter a session name and a valid duration.");
-    return false;
-  }
-  data.workouts.unshift({
-    id:uid(),name,minutes,category:category||"Training",
-    date:today(),created:new Date().toISOString()
-  });
-  save();
-  addNotice("Training session recorded: "+name);
-  refresh();
-  toast("Training session saved!");
-  return true;
-}
-
-function renderTrainingHistory(){
-  const items=[...data.workouts].sort((a,b)=>b.created.localeCompare(a.created));
-  setHTML("trainingHistory",items.length?items.map(x=>`
-    <div class="record-item">
-      <div><strong>◈ ${escapeHTML(x.name)}</strong>
-      <small>${escapeHTML(x.date)} · ${escapeHTML(x.category||"Training")}</small></div>
-      <span>${x.minutes} min</span>
-      <button class="delete-btn" data-delete-workout="${x.id}">DELETE</button>
-    </div>`).join(""):`<p class="muted">Your training records will appear here.</p>`);
-}
-
-$("openBuilder")?.addEventListener("click",()=>{
-  openModal(`
-    <span class="overline">SESSION BUILDER</span>
-    <h2>Create a session</h2>
-    <form id="workoutForm">
-      <label>Session name</label>
-      <input name="name" required maxlength="60" placeholder="e.g. Evening walk">
-      <label>Category</label>
-      <select name="category">
-        <option>Cardio</option><option>Strength</option>
-        <option>Mobility</option><option>Relaxation</option><option>Other</option>
-      </select>
-      <label>Duration in minutes</label>
-      <input name="minutes" type="number" min="1" max="1440" required placeholder="20">
-      <button class="gradient-btn" type="submit">SAVE SESSION</button>
-    </form>
-  `);
-
-  $("workoutForm").addEventListener("submit",event=>{
-    event.preventDefault();
-    const form=new FormData(event.currentTarget);
-    const ok=saveWorkout(
-      form.get("name").trim(),
-      Number(form.get("minutes")),
-      form.get("category")
+  document.querySelectorAll(".nav-link").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageName
     );
-    if(ok) closeModal();
+  });
+
+  const navButton = document.querySelector(
+    `.nav-link[data-page="${pageName}"]`
+  );
+
+  $("pageTitle").textContent = navButton
+    ? navButton.textContent.trim()
+    : "Dashboard";
+
+  $("sidebar").classList.remove("open");
+  $("mobileScrim").classList.remove("visible");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  renderAll();
+}
+
+document.querySelectorAll(".nav-link").forEach(button => {
+  button.addEventListener("click", () => {
+    openPage(button.dataset.page);
   });
 });
 
-$("trainingHistory")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-delete-workout]");
-  if(!btn) return;
-  data.workouts=data.workouts.filter(x=>x.id!==btn.dataset.deleteWorkout);
-  save();refresh();toast("Workout record deleted");
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => {
+    openPage(button.dataset.go);
+  });
 });
 
-/* STOPWATCH */
+$("menuBtn").addEventListener("click", () => {
+  $("sidebar").classList.toggle("open");
+  $("mobileScrim").classList.toggle("visible");
+});
 
-let stopwatchSeconds=0;
-let stopwatchInterval=null;
+$("mobileScrim").addEventListener("click", () => {
+  $("sidebar").classList.remove("open");
+  $("mobileScrim").classList.remove("visible");
+});
 
-function displayStopwatch(){
-  const h=String(Math.floor(stopwatchSeconds/3600)).padStart(2,"0");
-  const m=String(Math.floor(stopwatchSeconds%3600/60)).padStart(2,"0");
-  const s=String(stopwatchSeconds%60).padStart(2,"0");
-  setText("sessionTimer",`${h}:${m}:${s}`);
+$("profileButton").addEventListener("click", () => {
+  openPage("settings");
+});
+
+/* =========================================
+   DATE AND CLOCK
+========================================= */
+
+function updateClock() {
+  const now = new Date();
+
+  $("todayLabel").textContent = now.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short"
+  });
+
+  $("fullDate").textContent = now.toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long"
+  });
+
+  $("clockNow").textContent = now.toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
 }
 
-$("sessionStart")?.addEventListener("click",()=>{
-  if(stopwatchInterval) return;
-  stopwatchInterval=setInterval(()=>{
-    stopwatchSeconds++;
-    displayStopwatch();
-  },1000);
-});
+updateClock();
+setInterval(updateClock, 30000);
 
-$("sessionPause")?.addEventListener("click",()=>{
-  clearInterval(stopwatchInterval);
-  stopwatchInterval=null;
-});
+/* =========================================
+   PROFILE AND THEME
+========================================= */
 
-$("sessionReset")?.addEventListener("click",()=>{
-  clearInterval(stopwatchInterval);
-  stopwatchInterval=null;
-  stopwatchSeconds=0;
-  displayStopwatch();
-});
-
-/* ==========================================
-   EXERCISE LIBRARY
-========================================== */
-
-const starterExercises=[
-  ["Brisk walking","Cardio","🚶","A comfortable indoor or outdoor walk."],
-  ["Cycling","Cardio","🚴","Enjoy a bike ride at a comfortable pace."],
-  ["Dancing","Cardio","💃","Move to music you enjoy."],
-  ["Swimming","Cardio","🏊","Enjoy a swim in a supervised pool."],
-  ["Wall push-ups","Strength","💪","A supported upper-body movement."],
-  ["Bodyweight squats","Strength","🏋️","A simple lower-body movement."],
-  ["Resistance band row","Strength","🪢","A gentle resistance-band exercise."],
-  ["Bird dog","Strength","🐦","A controlled balance movement."],
-  ["Gentle stretching","Mobility","🧘","Move gently within a comfortable range."],
-  ["Shoulder circles","Mobility","⭕","Slow, comfortable shoulder movement."],
-  ["Yoga flow","Mobility","🌸","A gentle sequence of movements."],
-  ["Ankle mobility","Mobility","🦶","Comfortable ankle movement."],
-  ["Quiet breathing","Relaxation","🌿","Take a comfortable pause."],
-  ["Nature break","Relaxation","🌳","Spend a little time outdoors."],
-  ["Mindful listening","Relaxation","🎧","Listen to calming sounds."],
-  ["Gentle rest","Relaxation","☁️","Take a break and recharge."]
-].map(x=>({name:x[0],category:x[1],icon:x[2],description:x[3]}));
-
-function allExercises(){
-  return [...starterExercises,...data.customExercises];
+function applyTheme() {
+  document.body.classList.toggle("light", data.theme === "light");
+  $("themeBtn").textContent = data.theme === "light" ? "☾" : "☼";
 }
 
-function renderExercises(){
-  const search=($("exerciseSearch")?.value||"").toLowerCase();
-  const category=$("exerciseCategory")?.value||"All";
-
-  const items=allExercises().filter(x=>
-    (category==="All"||x.category===category)&&
-    (x.name.toLowerCase().includes(search)||x.description.toLowerCase().includes(search))
-  );
-
-  setHTML("exerciseGrid",items.length?items.map(x=>{
-    const key=x.name.toLowerCase();
-    const fav=data.favourites.includes(key);
-    return `<article class="exercise-card">
-      <div class="exercise-icon">${x.icon}</div>
-      <h3>${escapeHTML(x.name)}</h3>
-      <p>${escapeHTML(x.description)}</p>
-      <span class="exercise-tag">${escapeHTML(x.category)}</span>
-      <button class="outline-btn" data-favourite="${escapeHTML(key)}">${fav?"★ SAVED":"☆ SAVE FAVOURITE"}</button>
-      <button class="text-btn exercise-log" data-log-exercise="${escapeHTML(x.name)}" data-log-category="${escapeHTML(x.category)}">LOG SESSION →</button>
-    </article>`;
-  }).join(""):`<p class="muted">No matching activities found.</p>`);
+function toggleTheme() {
+  data.theme = data.theme === "light" ? "dark" : "light";
+  saveData();
+  applyTheme();
+  showToast("Appearance updated.");
 }
 
-$("exerciseSearch")?.addEventListener("input",renderExercises);
-$("exerciseCategory")?.addEventListener("change",renderExercises);
+$("themeBtn").addEventListener("click", toggleTheme);
+$("settingsTheme").addEventListener("click", toggleTheme);
 
-$("exerciseGrid")?.addEventListener("click",event=>{
-  const fav=event.target.closest("[data-favourite]");
-  if(fav){
-    const key=fav.dataset.favourite;
-    data.favourites=data.favourites.includes(key)
-      ?data.favourites.filter(x=>x!==key):[...data.favourites,key];
-    save();renderExercises();
+$("saveName").addEventListener("click", () => {
+  data.name = $("displayName").value.trim();
+
+  saveData();
+  renderProfile();
+
+  showToast("Profile updated.");
+});
+
+function renderProfile() {
+  const name = data.name || "Your workspace";
+
+  $("sideName").textContent = name;
+  $("displayName").value = data.name || "";
+
+  const initials = data.name
+    ? data.name.split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase()
+    : "FT";
+
+  $("profileButton").textContent = initials;
+  $("profileButton").title = name;
+
+  document.title = "FitTrack 2026";
+}
+
+/* =========================================
+   ACTIVITY TRACKER
+========================================= */
+
+$("activityDate").value = today();
+
+$("activityForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = $("activityName").value.trim();
+  const type = $("activityType").value;
+  const duration = Number($("activityDuration").value);
+  const date = $("activityDate").value;
+
+  if (!name || !date || !Number.isFinite(duration) || duration < 1 || duration > 600) {
+    showToast("Please enter valid activity details.");
     return;
   }
 
-  const log=event.target.closest("[data-log-exercise]");
-  if(log){
-    const name=log.dataset.logExercise;
-    const category=log.dataset.logCategory;
-    openModal(`
-      <span class="overline">LOG MOVEMENT</span>
-      <h2>${escapeHTML(name)}</h2>
-      <form id="quickWorkoutForm">
-        <label>Duration in minutes</label>
-        <input name="minutes" type="number" min="1" max="1440" required placeholder="20">
-        <button class="gradient-btn" type="submit">SAVE SESSION</button>
-      </form>
-    `);
-    $("quickWorkoutForm").addEventListener("submit",event=>{
-      event.preventDefault();
-      const minutes=Number(new FormData(event.currentTarget).get("minutes"));
-      if(saveWorkout(name,minutes,category)) closeModal();
+  data.activities.unshift({
+    id: uid(),
+    name,
+    type,
+    duration,
+    date
+  });
+
+  saveData();
+  $("activityForm").reset();
+  $("activityDate").value = today();
+
+  renderAll();
+  showToast("Activity saved successfully.");
+});
+
+function deleteActivity(id) {
+  data.activities = data.activities.filter(item => item.id !== id);
+  saveData();
+  renderAll();
+  showToast("Activity deleted.");
+}
+
+function renderActivities() {
+  const totalMinutes = data.activities.reduce(
+    (sum, item) => sum + Number(item.duration || 0), 0
+  );
+
+  const types = new Set(data.activities.map(item => item.type));
+
+  $("activityCount").textContent = data.activities.length;
+  $("activityMinutes").textContent = totalMinutes;
+  $("activityTypes").textContent = types.size;
+
+  const history = $("activityHistory");
+
+  if (!data.activities.length) {
+    history.innerHTML = `<div class="empty-state">No activities recorded yet. Add your first activity!</div>`;
+  } else {
+    history.innerHTML = data.activities.map(item => `
+      <div class="entry">
+        <div class="entry-icon">⌁</div>
+        <div class="entry-main">
+          <b>${escapeHTML(item.name)}</b>
+          <small>${escapeHTML(item.type)} · ${formatDate(item.date)}</small>
+        </div>
+        <div class="entry-side">${Number(item.duration)} min</div>
+        <button class="delete-btn" data-delete-activity="${item.id}" aria-label="Delete activity">×</button>
+      </div>
+    `).join("");
+  }
+
+  history.querySelectorAll("[data-delete-activity]").forEach(button => {
+    button.addEventListener("click", () => {
+      deleteActivity(Number(button.dataset.deleteActivity));
+    });
+  });
+
+  renderRecentActivities();
+}
+
+function renderRecentActivities() {
+  const recent = $("recentActivity");
+
+  if (!data.activities.length) {
+    recent.innerHTML = `<div class="empty-state">Your recent activities will appear here.</div>`;
+    return;
+  }
+
+  recent.innerHTML = data.activities.slice(0, 4).map(item => `
+    <div class="entry">
+      <div class="entry-icon">⌁</div>
+      <div class="entry-main">
+        <b>${escapeHTML(item.name)}</b>
+        <small>${escapeHTML(item.type)} · ${formatDate(item.date)}</small>
+      </div>
+      <div class="entry-side">${Number(item.duration)} min</div>
+    </div>
+  `).join("");
+}
+
+/* =========================================
+   EXERCISE LIBRARY
+========================================= */
+
+const exercises = [
+  { name: "Walking", category: "Cardio", icon: "🚶", description: "A comfortable walk indoors or outdoors." },
+  { name: "Cycling", category: "Cardio", icon: "🚲", description: "Enjoy a bike ride at a comfortable pace." },
+  { name: "Dancing", category: "Cardio", icon: "💃", description: "Move to music you enjoy." },
+  { name: "Swimming", category: "Cardio", icon: "🏊", description: "A fun water-based activity with supervision." },
+  { name: "Easy jogging", category: "Cardio", icon: "🏃", description: "Try gentle jogging if it feels comfortable." },
+  { name: "Badminton", category: "Cardio", icon: "🏸", description: "Play a friendly game with others." },
+  { name: "Wall push-ups", category: "Strength", icon: "💪", description: "A gentle upper-body movement using a wall." },
+  { name: "Chair squats", category: "Strength", icon: "🪑", description: "Practise sitting and standing with control." },
+  { name: "Bird dog", category: "Strength", icon: "🐦", description: "A gentle balance and coordination movement." },
+  { name: "Calf raises", category: "Strength", icon: "🦶", description: "Rise onto your toes while holding support." },
+  { name: "Gentle stretching", category: "Flexibility", icon: "🧘", description: "Stretch comfortably without forcing movement." },
+  { name: "Shoulder rolls", category: "Flexibility", icon: "🔄", description: "Move your shoulders in relaxed circles." },
+  { name: "Yoga flow", category: "Flexibility", icon: "🌿", description: "Explore comfortable beginner-friendly poses." },
+  { name: "Ankle circles", category: "Flexibility", icon: "⭕", description: "Move your ankles gently in circles." },
+  { name: "Quiet reading", category: "Relaxation", icon: "📖", description: "Take a calm break with a book." },
+  { name: "Mindful pause", category: "Relaxation", icon: "🌱", description: "Pause and notice the environment around you." },
+  { name: "Calm music", category: "Relaxation", icon: "🎧", description: "Listen to music you find relaxing." },
+  { name: "Outdoor break", category: "Relaxation", icon: "🌳", description: "Spend a little time outside." }
+];
+
+function renderExercises() {
+  const search = $("exerciseSearch").value.toLowerCase();
+  const filter = $("exerciseFilter").value;
+
+  const filtered = exercises.filter(item => {
+    const matchesSearch =
+      item.name.toLowerCase().includes(search) ||
+      item.description.toLowerCase().includes(search);
+
+    const matchesFilter = filter === "all" || item.category === filter;
+
+    return matchesSearch && matchesFilter;
+  });
+
+  $("exerciseGrid").innerHTML = filtered.length
+    ? filtered.map(item => `
+      <article class="exercise-card">
+        <div class="exercise-symbol">${item.icon}</div>
+        <h3>${escapeHTML(item.name)}</h3>
+        <small>${escapeHTML(item.category.toUpperCase())}</small>
+        <p>${escapeHTML(item.description)}</p>
+        <button class="btn btn-secondary" data-add-exercise="${escapeHTML(item.name)}">Add to routine →</button>
+      </article>
+    `).join("")
+    : `<div class="empty-state">No matching activities found.</div>`;
+
+  $("exerciseGrid").querySelectorAll("[data-add-exercise]").forEach(button => {
+    button.addEventListener("click", () => {
+      data.workout.push({
+        id: uid(),
+        name: button.dataset.addExercise,
+        duration: 10
+      });
+
+      saveData();
+      renderWorkout();
+      showToast("Added to your routine.");
+    });
+  });
+}
+
+$("exerciseSearch").addEventListener("input", renderExercises);
+$("exerciseFilter").addEventListener("change", renderExercises);
+
+/* =========================================
+   WORKOUT BUILDER
+========================================= */
+
+$("workoutForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = $("workoutName").value.trim();
+  const duration = Number($("workoutDuration").value);
+
+  if (!name || !Number.isFinite(duration) || duration < 1 || duration > 180) {
+    showToast("Enter a valid activity and duration.");
+    return;
+  }
+
+  data.workout.push({
+    id: uid(),
+    name,
+    duration
+  });
+
+  saveData();
+  $("workoutForm").reset();
+  renderWorkout();
+  showToast("Added to your routine.");
+});
+
+function renderWorkout() {
+  const list = $("workoutList");
+
+  if (!data.workout.length) {
+    list.innerHTML = `<div class="empty-state">Your routine is empty. Add an activity to begin.</div>`;
+  } else {
+    list.innerHTML = data.workout.map(item => `
+      <div class="entry">
+        <div class="entry-icon">◈</div>
+        <div class="entry-main"><b>${escapeHTML(item.name)}</b><small>Planned activity</small></div>
+        <div class="entry-side">${Number(item.duration)} min</div>
+        <button class="delete-btn" data-remove-workout="${item.id}" aria-label="Remove activity">×</button>
+      </div>
+    `).join("");
+  }
+
+  const total = data.workout.reduce(
+    (sum, item) => sum + Number(item.duration || 0), 0
+  );
+
+  $("workoutTotal").textContent = total + " min";
+
+  list.querySelectorAll("[data-remove-workout]").forEach(button => {
+    button.addEventListener("click", () => {
+      data.workout = data.workout.filter(
+        item => item.id !== Number(button.dataset.removeWorkout)
+      );
+
+      saveData();
+      renderWorkout();
+    });
+  });
+}
+
+$("clearWorkout").addEventListener("click", () => {
+  data.workout = [];
+  saveData();
+  renderWorkout();
+  showToast("Routine cleared.");
+});
+
+/* =========================================
+   TIMER
+========================================= */
+
+let timerRemaining = 300;
+let timerInterval = null;
+
+function formatTimer(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds % 60;
+
+  return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+}
+
+function updateTimerDisplay() {
+  $("timerDisplay").textContent = formatTimer(timerRemaining);
+}
+
+document.querySelectorAll("[data-minutes]").forEach(button => {
+  button.addEventListener("click", () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    timerRemaining = Number(button.dataset.minutes) * 60;
+    updateTimerDisplay();
+  });
+});
+
+$("timerStart").addEventListener("click", () => {
+  if (timerInterval || timerRemaining <= 0) return;
+
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    updateTimerDisplay();
+
+    if (timerRemaining <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      showToast("Timer finished.");
+    }
+  }, 1000);
+});
+
+$("timerPause").addEventListener("click", () => {
+  clearInterval(timerInterval);
+  timerInterval = null;
+});
+
+$("timerReset").addEventListener("click", () => {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerRemaining = 300;
+  updateTimerDisplay();
+});
+
+updateTimerDisplay();
+
+/* =========================================
+   CHALLENGES
+========================================= */
+
+const challenges = [
+  { id: "walk", icon: "🚶", title: "Movement moment", description: "Find a comfortable moment to move today." },
+  { id: "water", icon: "💧", title: "Hydration reminder", description: "Remember to take drink breaks during your day." },
+  { id: "rest", icon: "🌙", title: "Rest and recharge", description: "Make time for a calm break." },
+  { id: "outside", icon: "🌳", title: "Fresh air break", description: "Spend some time outdoors if possible." },
+  { id: "stretch", icon: "🌿", title: "Gentle stretch", description: "Try a comfortable stretch break." },
+  { id: "fun", icon: "🎵", title: "Fun activity", description: "Do something active that you genuinely enjoy." }
+];
+
+function renderChallenges() {
+  $("challengeGrid").innerHTML = challenges.map(item => {
+    const done = data.completedChallenges.includes(item.id);
+
+    return `
+      <article class="challenge-card">
+        <span>${item.icon}</span>
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${escapeHTML(item.description)}</p>
+        <button class="btn ${done ? "btn-secondary" : "btn-primary"}" data-challenge="${item.id}">
+          ${done ? "Completed ✓" : "Mark complete"}
+        </button>
+      </article>
+    `;
+  }).join("");
+
+  $("challengeGrid").querySelectorAll("[data-challenge]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.challenge;
+
+      if (data.completedChallenges.includes(id)) {
+        data.completedChallenges = data.completedChallenges.filter(item => item !== id);
+      } else {
+        data.completedChallenges.push(id);
+      }
+
+      saveData();
+      renderChallenges();
+      renderAchievements();
+    });
+  });
+}
+
+/* =========================================
+   WELLNESS CHECK-IN
+========================================= */
+
+$("moodForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  data.moods.unshift({
+    id: uid(),
+    mood: $("moodSelect").value,
+    note: $("moodNote").value.trim(),
+    date: today()
+  });
+
+  saveData();
+  $("moodNote").value = "";
+
+  renderMoodHistory();
+  showToast("Check-in saved.");
+});
+
+function renderMoodHistory() {
+  $("moodHistory").innerHTML = data.moods.length
+    ? data.moods.map(item => `
+      <div class="entry">
+        <div class="entry-icon">♡</div>
+        <div class="entry-main">
+          <b>${escapeHTML(item.mood)}</b>
+          <small>${formatDate(item.date)}</small>
+          ${item.note ? `<small>${escapeHTML(item.note)}</small>` : ""}
+        </div>
+      </div>
+    `).join("")
+    : `<div class="empty-state">Your check-ins will appear here.</div>`;
+}
+
+/* =========================================
+   WATER TRACKER
+========================================= */
+
+document.querySelectorAll("[data-water]").forEach(button => {
+  button.addEventListener("click", () => {
+    data.water.push({
+      id: uid(),
+      amount: Number(button.dataset.water),
+      date: today()
+    });
+
+    saveData();
+    renderWater();
+    showToast("Water entry recorded.");
+  });
+});
+
+$("waterUndo").addEventListener("click", () => {
+  const index = data.water.map(item => item.date).lastIndexOf(today());
+
+  if (index === -1) {
+    showToast("No water entry to undo today.");
+    return;
+  }
+
+  data.water.splice(index, 1);
+  saveData();
+  renderWater();
+  showToast("Last entry removed.");
+});
+
+function renderWater() {
+  $("waterTotal").textContent = getTodayWater().toLocaleString("en-IN");
+}
+
+/* =========================================
+   SLEEP JOURNAL
+========================================= */
+
+$("sleepForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const hours = Number($("sleepHours").value);
+
+  if (!Number.isFinite(hours) || hours < 0 || hours > 24) {
+    showToast("Enter a valid number of hours.");
+    return;
+  }
+
+  data.sleep.unshift({
+    id: uid(),
+    hours,
+    feeling: $("sleepFeeling").value,
+    note: $("sleepNote").value.trim(),
+    date: today()
+  });
+
+  saveData();
+  $("sleepForm").reset();
+  renderSleepHistory();
+  showToast("Sleep entry saved.");
+});
+
+function renderSleepHistory() {
+  $("sleepHistory").innerHTML = data.sleep.length
+    ? data.sleep.map(item => `
+      <div class="entry">
+        <div class="entry-icon">☾</div>
+        <div class="entry-main">
+          <b>${Number(item.hours)} hours · ${escapeHTML(item.feeling)}</b>
+          <small>${formatDate(item.date)}</small>
+          ${item.note ? `<small>${escapeHTML(item.note)}</small>` : ""}
+        </div>
+      </div>
+    `).join("")
+    : `<div class="empty-state">No sleep entries yet.</div>`;
+}
+
+/* =========================================
+   HABIT TRACKER
+========================================= */
+
+$("habitForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = $("habitInput").value.trim();
+
+  if (!name) return;
+
+  data.habits.push({
+    id: uid(),
+    name,
+    done: false
+  });
+
+  saveData();
+  $("habitInput").value = "";
+
+  renderHabits();
+  showToast("Habit added.");
+});
+
+function renderHabits() {
+  const list = $("habitList");
+
+  list.innerHTML = data.habits.length
+    ? data.habits.map(item => `
+      <div class="habit-row ${item.done ? "done" : ""}">
+        <input type="checkbox" data-habit="${item.id}" ${item.done ? "checked" : ""}>
+        <span>${escapeHTML(item.name)}</span>
+        <button class="delete-btn" data-delete-habit="${item.id}" aria-label="Delete habit">×</button>
+      </div>
+    `).join("")
+    : `<div class="empty-state">Add your first habit above.</div>`;
+
+  list.querySelectorAll("[data-habit]").forEach(input => {
+    input.addEventListener("change", () => {
+      const habit = data.habits.find(
+        item => item.id === Number(input.dataset.habit)
+      );
+
+      if (habit) habit.done = input.checked;
+
+      saveData();
+      renderHabits();
+      renderDashboard();
+    });
+  });
+
+  list.querySelectorAll("[data-delete-habit]").forEach(button => {
+    button.addEventListener("click", () => {
+      data.habits = data.habits.filter(
+        item => item.id !== Number(button.dataset.deleteHabit)
+      );
+
+      saveData();
+      renderHabits();
+      renderDashboard();
+    });
+  });
+
+  $("habitCount").textContent = `${getTodayHabits()} DONE`;
+}
+
+/* =========================================
+   BREATHING SPACE
+========================================= */
+
+let breathingInterval = null;
+let breathingStep = 0;
+
+const breathingSteps = [
+  { text: "Breathe in", hint: "Gently breathe in if comfortable.", duration: 4, grow: true },
+  { text: "Breathe out", hint: "Slowly breathe out without forcing it.", duration: 4, grow: false }
+];
+
+function stopBreathing() {
+  clearInterval(breathingInterval);
+  breathingInterval = null;
+
+  $("breathOrb").classList.remove("breathing");
+  $("breathText").textContent = "Ready?";
+  $("breathHint").textContent = "Start when you feel comfortable.";
+}
+
+$("breathStart").addEventListener("click", () => {
+  if (breathingInterval) return;
+
+  breathingStep = 0;
+
+  function nextBreathStep() {
+    const step = breathingSteps[breathingStep];
+
+    $("breathText").textContent = step.text;
+    $("breathHint").textContent = step.hint;
+
+    $("breathOrb").classList.toggle("breathing", step.grow);
+
+    breathingStep = (breathingStep + 1) % breathingSteps.length;
+  }
+
+  nextBreathStep();
+  breathingInterval = setInterval(nextBreathStep, 4000);
+});
+
+$("breathStop").addEventListener("click", stopBreathing);
+
+/* =========================================
+   WEEKLY PLANNER
+========================================= */
+
+const days = [
+  "Monday", "Tuesday", "Wednesday", "Thursday",
+  "Friday", "Saturday", "Sunday"
+];
+
+$("planForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const title = $("planTitle").value.trim();
+  const day = $("planDay").value;
+  const time = $("planTime").value;
+
+  if (!title) return;
+
+  data.plans.push({
+    id: uid(),
+    title,
+    day,
+    time
+  });
+
+  saveData();
+  $("planForm").reset();
+
+  renderPlanner();
+  showToast("Plan added.");
+});
+
+function renderPlanner() {
+  $("plannerGrid").innerHTML = days.map(day => {
+    const items = data.plans.filter(item => item.day === day);
+
+    return `
+      <article class="day-card">
+        <h3>${day}</h3>
+        ${items.length ? items.map(item => `
+          <div class="entry">
+            <div class="entry-main">
+              <b>${escapeHTML(item.title)}</b>
+              <small>${escapeHTML(item.time || "Time not set")}</small>
+            </div>
+            <button class="delete-btn" data-delete-plan="${item.id}" aria-label="Delete plan">×</button>
+          </div>
+        `).join("") : `<div class="empty-state">Nothing planned</div>`}
+      </article>
+    `;
+  }).join("");
+
+  $("plannerGrid").querySelectorAll("[data-delete-plan]").forEach(button => {
+    button.addEventListener("click", () => {
+      data.plans = data.plans.filter(
+        item => item.id !== Number(button.dataset.deletePlan)
+      );
+
+      saveData();
+      renderPlanner();
+    });
+  });
+}
+
+/* =========================================
+   TASK MANAGER
+========================================= */
+
+$("taskForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const title = $("taskInput").value.trim();
+
+  if (!title) return;
+
+  data.tasks.push({
+    id: uid(),
+    title,
+    done: false
+  });
+
+  saveData();
+  $("taskInput").value = "";
+
+  renderTasks();
+});
+
+function renderTasks() {
+  $("taskCount").textContent = `${data.tasks.length} TASKS`;
+
+  $("taskList").innerHTML = data.tasks.length
+    ? data.tasks.map(item => `
+      <div class="habit-row ${item.done ? "done" : ""}">
+        <input type="checkbox" data-task="${item.id}" ${item.done ? "checked" : ""}>
+        <span>${escapeHTML(item.title)}</span>
+        <button class="delete-btn" data-delete-task="${item.id}" aria-label="Delete task">×</button>
+      </div>
+    `).join("")
+    : `<div class="empty-state">No tasks yet. Add one above.</div>`;
+
+  $("taskList").querySelectorAll("[data-task]").forEach(input => {
+    input.addEventListener("change", () => {
+      const task = data.tasks.find(
+        item => item.id === Number(input.dataset.task)
+      );
+
+      if (task) task.done = input.checked;
+
+      saveData();
+      renderTasks();
+    });
+  });
+
+  $("taskList").querySelectorAll("[data-delete-task]").forEach(button => {
+    button.addEventListener("click", () => {
+      data.tasks = data.tasks.filter(
+        item => item.id !== Number(button.dataset.deleteTask)
+      );
+
+      saveData();
+      renderTasks();
+    });
+  });
+}
+
+/* =========================================
+   ANALYTICS
+========================================= */
+
+function getLastSevenDays() {
+  const result = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+
+    const key = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const minutes = data.activities
+      .filter(item => item.date === key)
+      .reduce((sum, item) => sum + Number(item.duration || 0), 0);
+
+    result.push({
+      key,
+      label: date.toLocaleDateString("en-IN", { weekday: "short" }),
+      minutes
     });
   }
-});
 
-$("addExercise")?.addEventListener("click",()=>{
-  const name=$("newExercise").value.trim();
-  if(!name||name.length>60) return toast("Enter an activity name (up to 60 characters).");
-  if(allExercises().some(x=>x.name.toLowerCase()===name.toLowerCase())) return toast("That activity already exists.");
-
-  data.customExercises.push({
-    name,category:$("newExerciseCategory").value,
-    icon:"✦",description:"Your own custom activity."
-  });
-  $("newExercise").value="";
-  save();renderExercises();toast("Custom activity added!");
-});
-
-/* ==========================================
-   ACTIVITY TRACKER
-========================================== */
-
-$("saveActivity")?.addEventListener("click",()=>{
-  const name=$("activityName").value.trim();
-  const minutes=Number($("activityMinutes").value);
-  const steps=Number($("activitySteps").value||0);
-
-  if(!name||!Number.isFinite(minutes)||minutes<1||minutes>1440||
-    !Number.isFinite(steps)||steps<0||steps>1000000){
-    return toast("Enter a name and valid activity details.");
-  }
-
-  data.activities.unshift({
-    id:uid(),name,minutes,steps,date:today(),
-    created:new Date().toISOString()
-  });
-
-  $("activityName").value="";
-  $("activityMinutes").value="";
-  $("activitySteps").value="";
-  save();
-  addNotice("Activity recorded: "+name);
-  refresh();
-  toast("Activity saved!");
-});
-
-function renderActivity(){
-  const records=data.activities;
-  const steps=records.reduce((s,x)=>s+Number(x.steps||0),0);
-  const minutes=records.reduce((s,x)=>s+Number(x.minutes||0),0);
-  setText("totalActivityMinutes",minutes);
-  setText("totalActivitySteps",steps.toLocaleString());
-
-  const filter=$("activityFilter")?.value||"all";
-  const filtered=records.filter(x=>{
-    if(filter==="today") return x.date===today();
-    if(filter==="week"){
-      const age=(new Date(today()+"T00:00:00")-new Date(x.date+"T00:00:00"))/86400000;
-      return age>=0&&age<7;
-    }
-    return true;
-  });
-
-  setHTML("activityHistory",filtered.length?filtered.map(x=>`
-    <div class="record-item">
-      <div><strong>⌁ ${escapeHTML(x.name)}</strong>
-      <small>${x.date} · ${Number(x.steps||0).toLocaleString()} steps</small></div>
-      <b>${x.minutes} min</b>
-      <button class="delete-btn" data-delete-activity="${x.id}">DELETE</button>
-    </div>`).join(""):`<p class="muted">No activity records found.</p>`);
+  return result;
 }
 
-$("activityFilter")?.addEventListener("change",renderActivity);
+function renderChart(targetId) {
+  const target = $(targetId);
+  const daysData = getLastSevenDays();
 
-$("activityHistory")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-delete-activity]");
-  if(!btn) return;
-  data.activities=data.activities.filter(x=>x.id!==btn.dataset.deleteActivity);
-  save();refresh();toast("Activity removed");
-});
+  const max = Math.max(1, ...daysData.map(item => item.minutes));
 
-/* ==========================================
-   GOALS
-========================================== */
+  target.innerHTML = daysData.map(item => {
+    const height = Math.max(3, (item.minutes / max) * 100);
 
-$("createGoal")?.addEventListener("click",()=>{
-  const name=$("goalName").value.trim();
-  const target=Number($("goalTarget").value);
-  if(!name||!Number.isFinite(target)||target<1||target>1000000){
-    return toast("Enter a goal name and a positive target.");
-  }
-
-  data.goals.push({
-    id:uid(),name,target,unit:$("goalUnit").value,
-    progress:0,created:today()
-  });
-  $("goalName").value="";
-  $("goalTarget").value="";
-  save();renderGoals();
-  addNotice("A new goal was created: "+name);
-  toast("Goal created!");
-});
-
-function renderGoals(){
-  setHTML("goalGrid",data.goals.length?data.goals.map(g=>{
-    const percent=Math.min(100,Math.round(g.progress/g.target*100));
-    return `<article class="goal-card">
-      <h3>${escapeHTML(g.name)}</h3>
-      <p>${g.progress} / ${g.target} ${escapeHTML(g.unit)} · ${percent}%</p>
-      <div class="goal-progress"><div style="width:${percent}%"></div></div>
-      <div class="button-row">
-        <button class="outline-btn" data-goal-add="${g.id}">＋ ADD PROGRESS</button>
-        <button class="delete-btn" data-goal-delete="${g.id}">DELETE</button>
+    return `
+      <div class="chart-column" title="${item.minutes} minutes">
+        <div class="chart-bar" style="height:${height}%"></div>
+        <small>${item.label}</small>
       </div>
-    </article>`;
-  }).join(""):`<div class="panel"><p class="muted">No goals yet. Create one above.</p></div>`);
+    `;
+  }).join("");
 }
 
-$("goalGrid")?.addEventListener("click",event=>{
-  const add=event.target.closest("[data-goal-add]");
-  const del=event.target.closest("[data-goal-delete]");
-
-  if(add){
-    const goal=data.goals.find(x=>x.id===add.dataset.goalAdd);
-    if(!goal) return;
-    const amount=Number(prompt("How much progress would you like to add?"));
-    if(!Number.isFinite(amount)||amount<=0) return;
-    goal.progress=Math.min(goal.target,goal.progress+amount);
-    save();renderGoals();
-    if(goal.progress>=goal.target){
-      addNotice("Goal completed: "+goal.name);
-      toast("Goal completed! Well done.");
-    }else toast("Goal progress updated");
-  }
-
-  if(del){
-    data.goals=data.goals.filter(x=>x.id!==del.dataset.goalDelete);
-    save();renderGoals();toast("Goal deleted");
-  }
-});
-
-/* ==========================================
-   HABITS
-========================================== */
-
-function renderHabits(){
-  const done=data.habits.filter(x=>x.done).length;
-  const total=data.habits.length;
-  setText("habitCount",`${done} / ${total}`);
-  const fill=$("habitProgressFill");
-  if(fill) fill.style.width=habitPercent()+"%";
-
-  setHTML("habitList",data.habits.length?data.habits.map(h=>`
-    <div class="habit-row">
-      <label><input type="checkbox" data-habit="${h.id}" ${h.done?"checked":""}>
-      <span>${escapeHTML(h.name)}</span></label>
-      <button class="delete-btn" data-habit-delete="${h.id}">DELETE</button>
-    </div>`).join(""):`<p class="muted">Add a habit to begin your checklist.</p>`);
-}
-
-$("createHabit")?.addEventListener("click",()=>{
-  const name=$("habitName").value.trim();
-  if(!name||name.length>70) return toast("Enter a habit name (up to 70 characters).");
-  data.habits.push({id:uid(),name,done:false});
-  $("habitName").value="";
-  save();renderHabits();renderDashboard();toast("Habit added");
-});
-
-$("habitList")?.addEventListener("change",event=>{
-  const box=event.target.closest("[data-habit]");
-  if(!box) return;
-  const habit=data.habits.find(x=>x.id===box.dataset.habit);
-  if(!habit) return;
-  habit.done=box.checked;
-  save();renderHabits();renderDashboard();
-});
-
-$("habitList")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-habit-delete]");
-  if(!btn) return;
-  data.habits=data.habits.filter(x=>x.id!==btn.dataset.habitDelete);
-  save();renderHabits();renderDashboard();
-});
-
-/* ==========================================
-   FOOD JOURNAL
-========================================== */
-
-const foodIdeas=[
-  ["🥣","Oats and fruit","Breakfast idea"],
-  ["🥗","Vegetable salad","Colourful meal idea"],
-  ["🍚","Rice and lentils","Balanced meal idea"],
-  ["🥪","Vegetable sandwich","Snack idea"],
-  ["🍌","Banana and yoghurt","Snack idea"],
-  ["🥕","Vegetable soup","Meal idea"],
-  ["🍎","Seasonal fruit","Snack idea"],
-  ["🫘","Beans and vegetables","Meal idea"]
-];
-
-function renderFood(){
-  setHTML("foodSuggestions",foodIdeas.map(x=>`
-    <div class="food-card">
-      <div class="exercise-icon">${x[0]}</div>
-      <h3>${x[1]}</h3><p class="muted">${x[2]}</p>
-    </div>`).join(""));
-
-  setHTML("mealHistory",data.meals.length?data.meals.map(m=>`
-    <div class="record-item">
-      <div><strong>${escapeHTML(m.name)}</strong><small>${escapeHTML(m.type)} · ${m.date}</small></div>
-      <button class="delete-btn" data-meal-delete="${m.id}">DELETE</button>
-    </div>`).join(""):`<p class="muted">No meals recorded yet.</p>`);
-}
-
-$("saveMeal")?.addEventListener("click",()=>{
-  const name=$("mealName").value.trim();
-  if(!name) return toast("Enter a meal description.");
-  data.meals.unshift({
-    id:uid(),type:$("mealType").value,name,date:today()
-  });
-  $("mealName").value="";
-  save();renderFood();renderAchievements();toast("Meal recorded");
-});
-
-$("mealHistory")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-meal-delete]");
-  if(!btn) return;
-  data.meals=data.meals.filter(x=>x.id!==btn.dataset.mealDelete);
-  save();renderFood();renderAchievements();
-});
-
-/* ==========================================
-   HYDRATION
-========================================== */
-
-function renderWater(){
-  const count=todayWater();
-  setText("waterCount",count);
-  const fill=$("waterFill");
-  if(fill) fill.style.height=Math.min(100,count*10)+"%";
-
-  setHTML("waterHistory",Object.entries(data.water)
-    .sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10)
-    .map(([date,value])=>`
-      <div class="record-item"><span>${date}</span><b>${value} glasses</b></div>
-    `).join("")||`<p class="muted">Your hydration history will appear here.</p>`);
-}
-
-$("waterAdd")?.addEventListener("click",()=>{
-  data.water[today()]=todayWater()+1;
-  save();renderWater();renderDashboard();renderAchievements();
-  toast("Water intake recorded");
-});
-
-$("waterRemove")?.addEventListener("click",()=>{
-  data.water[today()]=Math.max(0,todayWater()-1);
-  save();renderWater();renderDashboard();renderAchievements();
-});
-
-/* ==========================================
-   SLEEP JOURNAL
-========================================== */
-
-function renderSleep(){
-  setHTML("sleepHistory",data.sleep.length?data.sleep.map(s=>`
-    <div class="record-item">
-      <div><strong>☾ ${s.hours} hours</strong><small>${s.date} · ${escapeHTML(s.time||"Time not entered")}</small></div>
-      <button class="delete-btn" data-sleep-delete="${s.id}">DELETE</button>
-    </div>`).join(""):`<p class="muted">No sleep records yet.</p>`);
-}
-
-$("saveSleep")?.addEventListener("click",()=>{
-  const hours=Number($("sleepHours").value);
-  const time=$("sleepTime").value;
-  if(!Number.isFinite(hours)||hours<.5||hours>24) return toast("Enter a valid sleep duration.");
-
-  data.sleep.unshift({id:uid(),hours,time,date:today()});
-  $("sleepHours").value="";
-  save();renderSleep();renderAchievements();toast("Sleep record saved");
-});
-
-$("sleepHistory")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-sleep-delete]");
-  if(!btn) return;
-  data.sleep=data.sleep.filter(x=>x.id!==btn.dataset.sleepDelete);
-  save();renderSleep();renderAchievements();
-});
-
-/* ==========================================
-   MINDFULNESS
-========================================== */
-
-const mindIdeas=[
-  ["🌿","Nature pause","Take a quiet moment outdoors."],
-  ["🎧","Mindful listening","Listen to a favourite calm song."],
-  ["📖","Quiet reading","Spend a few minutes with a book."],
-  ["🧘","Gentle stretching","Move comfortably without forcing."],
-  ["☁️","Rest break","Pause and recharge."],
-  ["✍️","Gratitude note","Write down something you appreciate."]
-];
-
-function renderMindfulness(){
-  setHTML("mindCards",mindIdeas.map(x=>`
-    <article class="exercise-card">
-      <div class="exercise-icon">${x[0]}</div>
-      <h3>${x[1]}</h3><p>${x[2]}</p>
-    </article>`).join(""));
-}
-
-let breathInterval=null;
-let breathStep=0;
-let breathRemaining=4;
-
-function stopBreathing(){
-  clearInterval(breathInterval);
-  breathInterval=null;
-  breathStep=0;
-  breathRemaining=4;
-  setText("breathText","READY");
-  $("breathOrb")?.classList.remove("breathing");
-}
-
-$("breathStart")?.addEventListener("click",()=>{
-  if(breathInterval) return;
-  const update=()=>{
-    const phase=breathStep===0?"BREATHE IN":"BREATHE OUT";
-    setText("breathText",`${phase} ${breathRemaining}`);
-    $("breathOrb")?.classList.toggle("breathing",breathStep===0);
-    breathRemaining--;
-    if(breathRemaining<1){
-      breathStep=(breathStep+1)%2;
-      breathRemaining=4;
-    }
-  };
-  update();
-  breathInterval=setInterval(update,1000);
-});
-
-$("breathStop")?.addEventListener("click",stopBreathing);
-
-/* ==========================================
-   JOURNAL
-========================================== */
-
-function renderJournal(){
-  setHTML("journalHistory",data.journal.length?data.journal.map(j=>`
-    <article class="record-item journal-entry">
-      <div><strong>${escapeHTML(j.mood)} · ${j.date}</strong>
-      <small>${escapeHTML(j.text)}</small></div>
-      <button class="delete-btn" data-journal-delete="${j.id}">DELETE</button>
-    </article>`).join(""):`<p class="muted">Your journal entries will appear here.</p>`);
-}
-
-$("saveJournal")?.addEventListener("click",()=>{
-  const text=$("journalText").value.trim();
-  if(!text) return toast("Write something before saving.");
-  if(text.length>3000) return toast("Keep each entry under 3,000 characters.");
-
-  data.journal.unshift({
-    id:uid(),mood:$("journalMood").value,text,date:today()
-  });
-  $("journalText").value="";
-  save();renderJournal();renderAnalytics();renderAchievements();
-  addNotice("Your journal entry was saved.");
-  toast("Journal entry saved");
-});
-
-$("journalHistory")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-journal-delete]");
-  if(!btn) return;
-  data.journal=data.journal.filter(x=>x.id!==btn.dataset.journalDelete);
-  save();renderJournal();renderAnalytics();renderAchievements();
-});
-
-/* ==========================================
-   ANALYTICS AND CSV EXPORT
-========================================== */
-
-function renderAnalytics(){
-  setText("analyticsWorkouts",data.workouts.length);
-  setText("analyticsMinutes",totalMinutes());
-  setText("analyticsSteps",data.activities.reduce((s,x)=>s+Number(x.steps||0),0).toLocaleString());
-  setText("analyticsJournals",data.journal.length);
-
-  renderChart("analyticsChart",Number($("analyticsRange")?.value||7));
-
-  const counts={};
-  [...data.workouts,...data.activities].forEach(x=>{
-    const category=x.category||"Activity";
-    counts[category]=(counts[category]||0)+1;
-  });
-
-  setHTML("categoryBreakdown",Object.keys(counts).length?
-    Object.entries(counts).map(([name,count])=>`
-      <div class="record-item"><span>${escapeHTML(name)}</span><b>${count} records</b></div>
-    `).join(""):`<p class="muted">Your category data will appear here.</p>`);
-}
-
-$("analyticsRange")?.addEventListener("change",renderAnalytics);
-
-function downloadFile(filename,content,type="application/json"){
-  const blob=new Blob([content],{type});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-$("downloadReport")?.addEventListener("click",()=>{
-  const rows=[
-    ["Date","Type","Name","Minutes","Steps"],
-    ...data.workouts.map(x=>[x.date,"Workout",x.name,x.minutes,""]),
-    ...data.activities.map(x=>[x.date,"Activity",x.name,x.minutes,x.steps])
-  ];
-  const csv=rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
-  downloadFile("fittrack-activity-report.csv",csv,"text/csv");
-});
-
-/* ==========================================
-   CALENDAR
-========================================== */
-
-function renderCalendar(){
-  const year=data.calendarYear;
-  const month=data.calendarMonth;
-  const first=new Date(year,month,1).getDay();
-  const count=new Date(year,month+1,0).getDate();
-
-  setText("monthTitle",new Date(year,month,1).toLocaleDateString(undefined,{month:"long",year:"numeric"}));
-
-  const recorded=new Set([
-    ...data.workouts.map(x=>x.date),
-    ...data.activities.map(x=>x.date),
-    ...data.journal.map(x=>x.date)
-  ]);
-
-  let html=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
-    .map(d=>`<div class="calendar-weekday">${d}</div>`).join("");
-
-  for(let i=0;i<first;i++) html+=`<div class="calendar-day empty"></div>`;
-
-  for(let day=1;day<=count;day++){
-    const key=`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
-    html+=`<button class="calendar-day ${key===today()?"today":""} ${recorded.has(key)?"has-record":""}" data-calendar-date="${key}">${day}${recorded.has(key)?"<i></i>":""}</button>`;
-  }
-  setHTML("calendarGrid",html);
-}
-
-$("monthPrev")?.addEventListener("click",()=>{
-  data.calendarMonth--;
-  if(data.calendarMonth<0){data.calendarMonth=11;data.calendarYear--;}
-  save();renderCalendar();
-});
-
-$("monthNext")?.addEventListener("click",()=>{
-  data.calendarMonth++;
-  if(data.calendarMonth>11){data.calendarMonth=0;data.calendarYear++;}
-  save();renderCalendar();
-});
-
-$("calendarGrid")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-calendar-date]");
-  if(!btn) return;
-  const key=btn.dataset.calendarDate;
-  const count=[...data.workouts,...data.activities].filter(x=>x.date===key).length;
-  const journalCount=data.journal.filter(x=>x.date===key).length;
-  setText("calendarInfo",`${key}: ${count} activity/workout records and ${journalCount} journal entries.`);
-});
-
-/* ==========================================
-   ACHIEVEMENTS
-========================================== */
-
-function renderAchievements(){
-  const achievements=[
-    ["🌱","First step","Record your first activity",data.activities.length+data.workouts.length>=1],
-    ["◈","Training explorer","Log 5 sessions",data.workouts.length>=5],
-    ["💧","Hydration logger","Record water intake",Object.values(data.water).some(x=>x>0)],
-    ["✍️","Reflector","Write your first journal entry",data.journal.length>=1],
-    ["🎯","Goal setter","Create your first goal",data.goals.length>=1],
-    ["◇","Habit builder","Complete a daily habit",data.habits.some(x=>x.done)],
-    ["📚","Food journaler","Record a meal",data.meals.length>=1],
-    ["☾","Rest recorder","Record sleep",data.sleep.length>=1],
-    ["⭐","Five sessions","Log 10 workouts",data.workouts.length>=10],
-    ["🏆","Consistency","Record 20 activities or workouts",data.activities.length+data.workouts.length>=20]
-  ];
-
-  setHTML("achievementGrid",achievements.map(a=>`
-    <article class="achievement-card ${a[3]?"unlocked":"locked"}">
-      <div>${a[0]}</div><h3>${a[1]}</h3><p>${a[2]}</p>
-      <span>${a[3]?"✓ UNLOCKED":"◇ LOCKED"}</span>
-    </article>`).join(""));
-}
-
-/* ==========================================
-   REMINDERS AND NOTIFICATIONS
-========================================== */
-
-function renderNotices(){
-  setText("noticeCount",data.notices.filter(x=>!x.read).length);
-  setHTML("reminderHistory",data.reminders.length?data.reminders.map(r=>`
-    <div class="record-item">
-      <div><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.when)}</small></div>
-      <button class="delete-btn" data-reminder-delete="${r.id}">DELETE</button>
-    </div>`).join(""):`<p class="muted">No reminders created.</p>`);
-}
-
-$("addReminder")?.addEventListener("click",()=>{
-  const name=$("reminderName").value.trim();
-  const when=$("reminderDate").value;
-  if(!name||!when||new Date(when).getTime()<=Date.now()){
-    return toast("Enter a reminder title and a future date/time.");
-  }
-
-  data.reminders.push({id:uid(),name,when,notified:false});
-  $("reminderName").value="";
-  $("reminderDate").value="";
-  save();renderNotices();toast("Reminder created");
-});
-
-$("reminderHistory")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-reminder-delete]");
-  if(!btn) return;
-  data.reminders=data.reminders.filter(x=>x.id!==btn.dataset.reminderDelete);
-  save();renderNotices();
-});
-
-$("enableNotifications")?.addEventListener("click",async()=>{
-  if(!("Notification" in window)) return toast("Browser notifications are not supported.");
-  const permission=await Notification.requestPermission();
-  toast(permission==="granted"?"Browser notifications enabled":"Notification permission not granted");
-});
-
-function checkReminders(){
-  if(!("Notification" in window)||Notification.permission!=="granted") return;
-  const now=Date.now();
-  let changed=false;
-
-  data.reminders.forEach(r=>{
-    if(!r.notified&&new Date(r.when).getTime()<=now){
-      new Notification("FitTrack reminder",{body:r.name});
-      r.notified=true;
-      changed=true;
-    }
-  });
-  if(changed) save();
-}
-
-$("bellBtn")?.addEventListener("click",()=>showPage("notifications"));
-
-/* ==========================================
-   PROFILE
-========================================== */
-
-function renderProfile(){
-  if($("profileName")) $("profileName").value=data.profile.name||"";
-  if($("profileEmail")) $("profileEmail").value=data.profile.email||"";
-}
-
-$("saveProfile")?.addEventListener("click",()=>{
-  const name=$("profileName").value.trim();
-  const email=$("profileEmail").value.trim();
-
-  if(!name||name.length>40) return toast("Enter a name (up to 40 characters).");
-  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    return toast("Enter a valid email address.");
-  }
-
-  data.profile={name,email};
-  save();renderDashboard();toast("Profile updated");
-});
-
-/* ==========================================
-   MODALS
-========================================== */
-
-function openModal(html){
-  setHTML("modalBody",html);
-  $("modalBackdrop")?.classList.add("show");
-}
-
-function closeModal(){
-  $("modalBackdrop")?.classList.remove("show");
-  setHTML("modalBody","");
-}
-
-$("closeModal")?.addEventListener("click",closeModal);
-
-$("modalBackdrop")?.addEventListener("click",event=>{
-  if(event.target===$("modalBackdrop")) closeModal();
-});
-
-document.addEventListener("keydown",event=>{
-  if(event.key==="Escape") closeModal();
-});
-
-/* ==========================================
-   GLOBAL PAGE SEARCH
-========================================== */
-
-const searchablePages=[
-  ["Overview","dashboard"],
-  ["Training Studio","training"],
-  ["Exercise Library","library"],
-  ["Activity Tracker","activity"],
-  ["Goals","goals"],
-  ["Daily Habits","habits"],
-  ["Food Journal","nutrition"],
-  ["Hydration","hydration"],
-  ["Sleep Journal","sleep"],
-  ["Mindfulness","mindfulness"],
-  ["Journal","journal"],
-  ["Analytics","analytics"],
-  ["Calendar","calendar"],
-  ["Achievements","achievements"],
-  ["Reminders","notifications"],
-  ["Profile","profile"],
-  ["Settings","settings"]
-];
-
-$("globalSearch")?.addEventListener("input",()=>{
-  const q=$("globalSearch").value.trim().toLowerCase();
-  const results=searchablePages.filter(x=>x[0].toLowerCase().includes(q));
-  const el=$("searchResults");
-
-  if(!q){el.classList.remove("show");return;}
-
-  el.innerHTML=results.length?results.map(x=>`
-    <button class="search-result" data-search-page="${x[1]}">↗ ${x[0]}</button>
-  `).join(""):`<p class="muted" style="padding:10px">No matching pages found.</p>`;
-  el.classList.add("show");
-});
-
-$("globalSearch")?.addEventListener("keydown",event=>{
-  if(event.key!=="Enter") return;
-  const q=$("globalSearch").value.trim().toLowerCase();
-  const found=searchablePages.find(x=>x[0].toLowerCase().includes(q));
-  if(found){
-    showPage(found[1]);
-    $("searchResults").classList.remove("show");
-    $("globalSearch").value="";
-  }
-});
-
-$("searchResults")?.addEventListener("click",event=>{
-  const btn=event.target.closest("[data-search-page]");
-  if(!btn) return;
-  showPage(btn.dataset.searchPage);
-  $("searchResults").classList.remove("show");
-  $("globalSearch").value="";
-});
-
-/* ==========================================
-   BACKUP AND RESTORE
-========================================== */
-
-function backup(){
-  downloadFile(
-    "fittrack-ultra-backup-"+today()+".json",
-    JSON.stringify(data,null,2)
+function renderAnalytics() {
+  const totalMinutes = data.activities.reduce(
+    (sum, item) => sum + Number(item.duration || 0), 0
   );
-  toast("Backup downloaded");
+
+  const average = data.activities.length
+    ? Math.round(totalMinutes / data.activities.length)
+    : 0;
+
+  $("analyticsSessions").textContent = data.activities.length;
+  $("analyticsMinutes").textContent = totalMinutes;
+  $("analyticsAverage").textContent = average + " min";
+  $("analyticsHabits").textContent = getTodayHabits();
+
+  renderChart("analyticsChart");
+
+  const types = {};
+
+  data.activities.forEach(item => {
+    types[item.type] = (types[item.type] || 0) + Number(item.duration || 0);
+  });
+
+  const entries = Object.entries(types);
+  const max = Math.max(1, ...entries.map(item => item[1]));
+
+  $("typeBreakdown").innerHTML = entries.length
+    ? entries.map(([name, minutes]) => `
+      <div class="breakdown-row">
+        <span>${escapeHTML(name)}</span>
+        <div class="breakdown-track"><i style="width:${minutes / max * 100}%"></i></div>
+        <b>${minutes}</b>
+      </div>
+    `).join("")
+    : `<div class="empty-state">Log activities to see your breakdown.</div>`;
 }
 
-$("backupData")?.addEventListener("click",backup);
-$("restoreData")?.addEventListener("click",()=>$("backupFile").click());
+/* =========================================
+   ACHIEVEMENTS
+========================================= */
 
-$("backupFile")?.addEventListener("change",async event=>{
-  const file=event.target.files[0];
-  if(!file) return;
+function renderAchievements() {
+  const achievements = [
+    {
+      title: "First step",
+      description: "Record your first activity.",
+      unlocked: data.activities.length >= 1,
+      icon: "01"
+    },
+    {
+      title: "Activity explorer",
+      description: "Record five activities.",
+      unlocked: data.activities.length >= 5,
+      icon: "05"
+    },
+    {
+      title: "Routine builder",
+      description: "Add three habits.",
+      unlocked: data.habits.length >= 3,
+      icon: "03"
+    },
+    {
+      title: "Planner starter",
+      description: "Add your first weekly plan.",
+      unlocked: data.plans.length >= 1,
+      icon: "↗"
+    },
+    {
+      title: "Check-in complete",
+      description: "Save a wellness check-in.",
+      unlocked: data.moods.length >= 1,
+      icon: "♡"
+    },
+    {
+      title: "Challenge explorer",
+      description: "Complete a friendly challenge.",
+      unlocked: data.completedChallenges.length >= 1,
+      icon: "✦"
+    }
+  ];
 
-  try{
-    const restored=JSON.parse(await file.text());
-    if(!restored||typeof restored!=="object"||
-      !Array.isArray(restored.workouts)||
-      !Array.isArray(restored.activities)||
-      !restored.profile){
+  $("achievementGrid").innerHTML = achievements.map(item => `
+    <article class="achievement-card">
+      <span>${item.unlocked ? "✓" : item.icon}</span>
+      <h3>${escapeHTML(item.title)}</h3>
+      <p>${escapeHTML(item.description)}</p>
+      <small class="${item.unlocked ? "unlocked" : ""}">
+        ${item.unlocked ? "UNLOCKED" : "NOT YET UNLOCKED"}
+      </small>
+    </article>
+  `).join("");
+}
+
+/* =========================================
+   DASHBOARD
+========================================= */
+
+function renderDashboard() {
+  $("statSessions").textContent = data.activities.length;
+
+  const totalMinutes = data.activities.reduce(
+    (sum, item) => sum + Number(item.duration || 0), 0
+  );
+
+  $("statMinutes").textContent = totalMinutes;
+  $("statHabits").textContent = getTodayHabits();
+  $("statWater").textContent = getTodayWater() + " ml";
+
+  const done = getTodayHabits();
+  const total = data.habits.length;
+
+  $("habitSummary").textContent = `${done}/${total}`;
+
+  $("habitBar").style.width = total
+    ? `${done / total * 100}%`
+    : "0%";
+
+  $("habitMessage").textContent = total
+    ? `${done} of ${total} habits completed.`
+    : "Add a few habits to start tracking your routine.";
+
+  renderChart("weekChart");
+}
+
+/* =========================================
+   EXPORT AND IMPORT
+========================================= */
+
+$("exportData").addEventListener("click", () => {
+  const backup = JSON.stringify(data, null, 2);
+  const blob = new Blob([backup], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "fittrack-2026-backup.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+  showToast("Backup downloaded.");
+});
+
+$("importData").addEventListener("change", async event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+    const imported = JSON.parse(await file.text());
+
+    if (!imported || typeof imported !== "object" || Array.isArray(imported)) {
       throw new Error("Invalid backup");
     }
 
-    if(!confirm("Restore this backup? Current browser data will be replaced.")) return;
+    const arrayFields = [
+      "activities", "habits", "water", "moods",
+      "sleep", "plans", "tasks", "workout", "completedChallenges"
+    ];
 
-    data={
-      ...structuredClone(defaults),
-      ...restored,
-      profile:{...defaults.profile,...restored.profile}
+    for (const field of arrayFields) {
+      if (imported[field] !== undefined && !Array.isArray(imported[field])) {
+        throw new Error("Invalid backup structure");
+      }
+    }
+
+    data = {
+      ...structuredClone(defaultData),
+      ...imported
     };
-    save();refresh();showPage("dashboard");
-    toast("Backup restored successfully");
-  }catch(error){
-    toast("That backup file could not be restored.");
-  }finally{
-    event.target.value="";
+
+    saveData();
+    renderAll();
+    showToast("Backup imported.");
+  } catch (error) {
+    showToast("This backup file is not valid.");
   }
+
+  event.target.value = "";
 });
 
-$("resetApp")?.addEventListener("click",()=>{
-  if(!confirm("Reset all FitTrack data in this browser? Download a backup first if needed.")) return;
-  if(!confirm("This cannot be undone. Continue?")) return;
+/* =========================================
+   RESET DATA
+========================================= */
 
-  localStorage.removeItem("fittrackUltra2026");
-  data=structuredClone(defaults);
-  refresh();showPage("dashboard");
-  toast("Application data reset");
+$("resetData").addEventListener("click", () => {
+  const confirmed = confirm(
+    "This will permanently clear all FitTrack data saved in this browser. Continue?"
+  );
+
+  if (!confirmed) return;
+
+  data = structuredClone(defaultData);
+
+  saveData();
+  applyTheme();
+  renderAll();
+
+  showToast("FitTrack data has been reset.");
 });
 
-/* ==========================================
-   PAGE RENDERING
-========================================== */
+/* =========================================
+   RENDER EVERYTHING
+========================================= */
 
-function renderPage(page){
-  switch(page){
-    case "dashboard":renderDashboard();break;
-    case "training":renderCategories();renderTrainingHistory();break;
-    case "library":renderExercises();break;
-    case "activity":renderActivity();break;
-    case "goals":renderGoals();break;
-    case "habits":renderHabits();break;
-    case "nutrition":renderFood();break;
-    case "hydration":renderWater();break;
-    case "sleep":renderSleep();break;
-    case "mindfulness":renderMindfulness();break;
-    case "journal":renderJournal();break;
-    case "analytics":renderAnalytics();break;
-    case "calendar":renderCalendar();break;
-    case "achievements":renderAchievements();break;
-    case "notifications":renderNotices();break;
-    case "profile":renderProfile();break;
-    case "settings":applyTheme();break;
-  }
-}
-
-function refresh(){
-  renderDashboard();
-  renderCategories();
-  renderTrainingHistory();
-  renderExercises();
-  renderActivity();
-  renderGoals();
-  renderHabits();
-  renderFood();
-  renderWater();
-  renderSleep();
-  renderMindfulness();
-  renderJournal();
-  renderAnalytics();
-  renderCalendar();
-  renderAchievements();
-  renderNotices();
+function renderAll() {
   renderProfile();
   applyTheme();
+
+  renderActivities();
+  renderExercises();
+  renderWorkout();
+  renderChallenges();
+  renderMoodHistory();
+  renderWater();
+  renderSleepHistory();
+  renderHabits();
+  renderPlanner();
+  renderTasks();
+  renderDashboard();
+  renderAnalytics();
+  renderAchievements();
 }
 
-/* ==========================================
-   START APPLICATION
-========================================== */
+/* =========================================
+   START APP
+========================================= */
 
-refresh();
+renderAll();
 
-const requestedPage=location.hash.replace("#","");
-showPage(
-  $(requestedPage)?.classList.contains("page")
-    ?requestedPage
-    :"dashboard"
-);
-
-displayStopwatch();
-setInterval(checkReminders,30000);
-
-console.log("FitTrack Ultra 2026 loaded successfully.");
+console.log("FitTrack 2026 V5 loaded successfully.");
