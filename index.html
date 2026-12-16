@@ -13,412 +13,554 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d1b">
-  <meta name="description" content="FitTrack 2026 — Your personal activity and wellness dashboard.">
-  <title>FitTrack 2026 — Ultimate</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="FitTrack 2026 — your personal activity and wellness dashboard.">
+  <title>FitTrack 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <div class="app-shell">
 
   <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-icon">F</div>
-      <div>
-        <h2>FitTrack<span>2026</span></h2>
-        <small>ULTIMATE STUDIO</small>
-      </div>
+    <a class="brand" href="#">
+      <span class="brand-symbol">F<span>+</span></span>
+      <span><b>FITTRACK</b><small>2026 · V5 STUDIO</small></span>
+    </a>
+
+    <div class="profile-mini">
+      <div class="avatar">FT</div>
+      <div><b id="sideName">Your workspace</b><small>PERSONAL EDITION</small></div>
+      <span class="status-dot"></span>
     </div>
 
-    <div class="profile-card">
-      <div class="avatar">S</div>
-      <div>
-        <strong id="sideName">Your Profile</strong>
-        <small>Personal workspace</small>
-      </div>
-    </div>
+    <nav class="navigation" id="navigation">
+      <p class="nav-label">OVERVIEW</p>
+      <button class="nav-link active" data-page="dashboard"><span>▦</span>Dashboard</button>
 
-    <nav class="navigation">
-      <p class="nav-heading">WORKSPACE</p>
-      <button class="nav-link active" data-page="dashboard">⌂ Dashboard</button>
-      <button class="nav-link" data-page="activity">◈ Activity Tracker</button>
-      <button class="nav-link" data-page="exercises">✦ Exercise Library</button>
-      <button class="nav-link" data-page="workouts">▤ Workout Builder</button>
-      <button class="nav-link" data-page="timer">◷ Focus Timer</button>
+      <p class="nav-label">YOUR FITNESS</p>
+      <button class="nav-link" data-page="activity"><span>⌁</span>Activity tracker</button>
+      <button class="nav-link" data-page="exercises"><span>✳</span>Exercise library</button>
+      <button class="nav-link" data-page="workouts"><span>◈</span>Workout builder</button>
+      <button class="nav-link" data-page="timer"><span>◷</span>Workout timer</button>
+      <button class="nav-link" data-page="challenges"><span>⚡</span>Challenges</button>
 
-      <p class="nav-heading">WELLNESS</p>
-      <button class="nav-link" data-page="challenges">⚑ Challenges</button>
-      <button class="nav-link" data-page="wellness">♡ Mood Journal</button>
-      <button class="nav-link" data-page="water">♧ Water Tracker</button>
-      <button class="nav-link" data-page="sleep">☾ Sleep Journal</button>
-      <button class="nav-link" data-page="habits">✓ Habit Tracker</button>
-      <button class="nav-link" data-page="breathing">◎ Breathing</button>
+      <p class="nav-label">WELLNESS</p>
+      <button class="nav-link" data-page="wellness"><span>♡</span>Daily check-in</button>
+      <button class="nav-link" data-page="water"><span>♧</span>Water tracker</button>
+      <button class="nav-link" data-page="sleep"><span>☾</span>Sleep journal</button>
+      <button class="nav-link" data-page="habits"><span>✓</span>Habit tracker</button>
+      <button class="nav-link" data-page="breathing"><span>◎</span>Breathing space</button>
 
-      <p class="nav-heading">PRODUCTIVITY</p>
-      <button class="nav-link" data-page="planner">▦ Planner</button>
-      <button class="nav-link" data-page="tasks">☑ Tasks</button>
+      <p class="nav-label">ORGANISE & GROW</p>
+      <button class="nav-link" data-page="planner"><span>▤</span>Weekly planner</button>
+      <button class="nav-link" data-page="tasks"><span>☑</span>Task manager</button>
+      <button class="nav-link" data-page="analytics"><span>▥</span>Analytics</button>
+      <button class="nav-link" data-page="achievements"><span>♛</span>Achievements</button>
 
-      <p class="nav-heading">INSIGHTS</p>
-      <button class="nav-link" data-page="analytics">▥ Analytics</button>
-      <button class="nav-link" data-page="achievements">🏆 Achievements</button>
-
-      <p class="nav-heading">ACCOUNT</p>
-      <button class="nav-link" data-page="premium">♛ Premium</button>
-      <button class="nav-link" data-page="settings">⚙ Settings</button>
+      <p class="nav-label">ACCOUNT</p>
+      <button class="nav-link" data-page="premium"><span>✦</span>Premium <em>PREVIEW</em></button>
+      <button class="nav-link" data-page="settings"><span>⚙</span>Settings</button>
     </nav>
 
-    <div class="sidebar-footer">
-      <span>FITTRACK 2026</span>
-      <small>Developed by Shreyas Kamble</small>
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <span>✦</span>
+        <b>Progress at your pace</b>
+        <p>Small, consistent steps make a meaningful routine.</p>
+      </div>
+      <small class="version">FITTRACK V5.0 · LOCAL STORAGE</small>
     </div>
   </aside>
 
-  <div class="mobile-scrim" id="mobileScrim"></div>
-
-  <main class="main-content">
-
+  <main class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <button id="menuBtn" class="icon-btn">☰</button>
-        <div>
-          <h1 id="pageTitle">Dashboard</h1>
-          <p id="todayLabel">Your daily overview</p>
+        <button class="icon-btn menu-btn" id="menuBtn">☰</button>
+        <div class="crumb">
+          <span>FITTRACK</span><i>/</i><b id="pageTitle">Dashboard</b>
         </div>
       </div>
-
       <div class="topbar-actions">
-        <span id="clockNow">00:00</span>
-        <button id="themeBtn" class="icon-btn">☀</button>
-        <button id="profileButtonTop" class="avatar">S</button>
+        <div class="date-chip"><span class="live-dot"></span><span id="todayLabel">Today</span></div>
+        <button class="icon-btn" id="themeBtn">☼</button>
+        <button class="profile-button" id="profileButton">FT</button>
       </div>
     </header>
 
-    <div class="page-container">
+    <div class="content">
 
       <!-- DASHBOARD -->
       <section class="page active" id="dashboard">
-
-        <div class="welcome-banner">
+        <div class="welcome-row">
           <div>
-            <span class="eyebrow">YOUR PERSONAL WORKSPACE</span>
-            <h2>Welcome back, <span id="welcomeName">Champion</span>.</h2>
-            <p id="fullDate">Make today count.</p>
-            <button class="primary-btn" data-go="activity">＋ Add activity</button>
+            <div class="eyebrow"><span class="live-dot"></span> YOUR PERSONAL WELLNESS SPACE</div>
+            <h1>Make today <span class="gradient-text">count.</span></h1>
+            <p class="muted">A clear view of your movement, routines and everyday progress.</p>
           </div>
-          <div class="welcome-art">✦</div>
+          <div class="date-card">
+            <span class="date-icon">◷</span>
+            <div><b id="fullDate">Today</b><small id="clockNow">--:--</small></div>
+          </div>
         </div>
 
+        <section class="hero-panel">
+          <div class="hero-copy">
+            <span class="hero-kicker">FITTRACK · YOUR DAILY COMMAND CENTRE</span>
+            <h2>Your journey.<br><span class="gradient-text">Your pace.</span></h2>
+            <p>Build a balanced routine with tools for movement, planning and wellbeing.</p>
+            <button class="btn btn-primary" data-go="activity">＋ Log an activity <span>↗</span></button>
+          </div>
+          <div class="hero-art">
+            <div class="hero-ring ring-one"></div>
+            <div class="hero-ring ring-two"></div>
+            <div class="hero-core">F<span>+</span></div>
+            <i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i>
+            <div class="art-caption">MOVE · REST · REPEAT</div>
+          </div>
+          <div class="hero-foot">
+            <span><i class="live-dot"></i> PERSONAL DASHBOARD</span>
+            <span>V5 STUDIO EDITION</span>
+          </div>
+        </section>
+
         <div class="section-heading">
-          <div><h2>Today's overview</h2><p>Your recorded progress</p></div>
+          <div><span class="eyebrow">AT A GLANCE</span><h2>Your overview</h2></div>
+          <span class="tag">TODAY</span>
         </div>
 
         <div class="stats-grid">
           <article class="stat-card">
-            <span>ACTIVITIES</span>
-            <strong id="statSessions">0</strong>
-            <small>Today's sessions</small>
+            <div class="stat-head"><span>ACTIVITY SESSIONS</span><i class="stat-icon blue">⌁</i></div>
+            <strong id="statSessions">0</strong><small>All recorded sessions</small>
           </article>
           <article class="stat-card">
-            <span>ACTIVE MINUTES</span>
-            <strong id="statMinutes">0</strong>
-            <small>Recorded minutes</small>
+            <div class="stat-head"><span>ACTIVE MINUTES</span><i class="stat-icon violet">◷</i></div>
+            <strong id="statMinutes">0</strong><small>Total time logged</small>
           </article>
           <article class="stat-card">
-            <span>HABITS</span>
-            <strong id="statHabits">0/0</strong>
-            <small>Completed today</small>
+            <div class="stat-head"><span>HABITS COMPLETED</span><i class="stat-icon mint">✓</i></div>
+            <strong id="statHabits">0</strong><small>Completed today</small>
           </article>
           <article class="stat-card">
-            <span>WATER</span>
-            <strong id="statWater">0 ml</strong>
-            <small>Today's recorded water</small>
+            <div class="stat-head"><span>WATER LOG</span><i class="stat-icon cyan">♧</i></div>
+            <strong id="statWater">0 ml</strong><small>Recorded today</small>
           </article>
         </div>
 
         <div class="dashboard-grid">
-          <article class="panel">
+          <article class="panel chart-panel">
             <div class="panel-heading">
-              <div><h3>Weekly activity</h3><p>Recorded activity minutes</p></div>
-              <span class="panel-icon">▥</span>
+              <div><span class="eyebrow">YOUR MOVEMENT</span><h3>Weekly activity</h3></div>
+              <button class="text-btn" data-go="analytics">View analytics ↗</button>
             </div>
-            <div id="weekChart" class="chart-area"></div>
+            <div class="chart" id="weekChart"></div>
+            <div class="chart-legend"><span></span> Minutes logged <small>Last 7 days</small></div>
           </article>
 
-          <article class="panel">
+          <article class="panel goal-panel">
             <div class="panel-heading">
-              <div><h3>Habit progress</h3><p>Your daily checklist</p></div>
+              <div><span class="eyebrow">ROUTINE CHECK</span><h3>Today's habits</h3></div>
+              <span class="tag">DAILY</span>
             </div>
-            <div class="progress-track"><div id="habitBar"></div></div>
-            <h2 id="habitSummary">0%</h2>
-            <p id="habitMessage">Start with one small habit.</p>
+            <div class="goal-number"><strong id="habitSummary">0/0</strong><span>completed</span></div>
+            <div class="progress-track"><i id="habitBar"></i></div>
+            <p class="muted" id="habitMessage">Add a few habits to start tracking your routine.</p>
+            <button class="btn btn-secondary" data-go="habits">Open habit tracker →</button>
           </article>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">FAST ACCESS</span><h2>Quick launch</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-go="activity"><i class="quick-icon blue">⌁</i><b>Log activity</b><small>Record movement</small><span>↗</span></button>
+          <button class="quick-card" data-go="exercises"><i class="quick-icon violet">✳</i><b>Exercise library</b><small>Find an activity</small><span>↗</span></button>
+          <button class="quick-card" data-go="water"><i class="quick-icon cyan">♧</i><b>Water tracker</b><small>Record a drink</small><span>↗</span></button>
+          <button class="quick-card" data-go="planner"><i class="quick-icon orange">▤</i><b>Weekly planner</b><small>Organise your week</small><span>↗</span></button>
         </div>
 
         <article class="panel">
           <div class="panel-heading">
-            <h3>Recent activity</h3>
-            <button class="text-btn" data-go="activity">View all →</button>
+            <div><span class="eyebrow">LATEST ENTRIES</span><h3>Recent activity</h3></div>
+            <button class="text-btn" data-go="activity">See history →</button>
           </div>
-          <div id="recentActivity"></div>
+          <div id="recentActivity" class="entry-list"></div>
         </article>
       </section>
 
-      <!-- ACTIVITY -->
+      <!-- ACTIVITY TRACKER -->
       <section class="page" id="activity">
-        <div class="section-heading">
-          <div><h2>Activity tracker</h2><p>Record and manage your activities.</p></div>
+        <div class="page-intro">
+          <span class="eyebrow">MOVEMENT HISTORY</span>
+          <h1>Activity <span class="gradient-text">tracker.</span></h1>
+          <p>Record activities you enjoy. Your history stays on this device.</p>
         </div>
-
-        <div class="stats-grid">
-          <article class="stat-card"><span>SESSIONS</span><strong id="activityCount">0</strong></article>
-          <article class="stat-card"><span>MINUTES</span><strong id="activityMinutes">0</strong></article>
-          <article class="stat-card"><span>ACTIVITY TYPES</span><strong id="activityTypes">0</strong></article>
+        <div class="stats-grid compact-stats">
+          <article class="stat-card"><small>SESSIONS</small><strong id="activityCount">0</strong></article>
+          <article class="stat-card"><small>TOTAL MINUTES</small><strong id="activityMinutes">0</strong></article>
+          <article class="stat-card"><small>ACTIVITY TYPES</small><strong id="activityTypes">0</strong></article>
         </div>
-
-        <article class="panel">
-          <h3>Add activity</h3>
-          <form id="activityForm" class="form-grid">
-            <label>Activity name<input id="activityName" required placeholder="e.g. Walking"></label>
-            <label>Activity type
-              <select id="activityType">
-                <option>Cardio</option><option>Strength</option>
-                <option>Mobility</option><option>Sports</option><option>Other</option>
-              </select>
-            </label>
-            <label>Duration in minutes<input id="activityDuration" type="number" min="1" required></label>
-            <label>Date<input id="activityDate" type="date" required></label>
-            <button class="primary-btn" type="submit">Save activity</button>
-          </form>
-        </article>
-
-        <article class="panel">
-          <h3>Activity history</h3>
-          <div id="activityHistory"></div>
-        </article>
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">NEW RECORD</span><h3>Log an activity</h3></div></div>
+            <form id="activityForm" class="form-grid">
+              <label>Activity name<input id="activityName" maxlength="50" required placeholder="e.g. Evening walk"></label>
+              <label>Activity type
+                <select id="activityType">
+                  <option>Walking</option><option>Cycling</option><option>Dance</option>
+                  <option>Sports</option><option>Yoga</option><option>Stretching</option><option>Other</option>
+                </select>
+              </label>
+              <label>Duration (minutes)<input id="activityDuration" type="number" min="1" max="600" required placeholder="20"></label>
+              <label>Date<input id="activityDate" type="date" required></label>
+              <button class="btn btn-primary full-width" type="submit">Save activity →</button>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">YOUR RECORDS</span><h3>Activity history</h3></div></div>
+            <div id="activityHistory" class="entry-list"></div>
+          </article>
+        </div>
       </section>
 
-      <!-- EXERCISES -->
+      <!-- EXERCISE LIBRARY -->
       <section class="page" id="exercises">
-        <div class="section-heading"><div><h2>Exercise library</h2><p>Explore movements and save favourites.</p></div></div>
-        <div class="toolbar">
-          <input id="exerciseSearch" placeholder="Search exercises...">
+        <div class="page-intro">
+          <span class="eyebrow">EXPLORE MOVEMENT</span>
+          <h1>Exercise <span class="gradient-text">library.</span></h1>
+          <p>Browse simple activity ideas and choose what feels comfortable for you.</p>
+        </div>
+        <div class="library-toolbar">
+          <input id="exerciseSearch" placeholder="Search activities...">
           <select id="exerciseFilter">
-            <option>All</option><option>Cardio</option><option>Strength</option><option>Mobility</option>
+            <option value="all">All categories</option>
+            <option value="Cardio">Cardio</option>
+            <option value="Strength">Strength</option>
+            <option value="Flexibility">Flexibility</option>
+            <option value="Relaxation">Relaxation</option>
           </select>
         </div>
-        <div id="exerciseGrid" class="content-grid"></div>
+        <div class="exercise-grid" id="exerciseGrid"></div>
       </section>
 
-      <!-- WORKOUTS -->
+      <!-- WORKOUT BUILDER -->
       <section class="page" id="workouts">
-        <div class="section-heading"><div><h2>Workout builder</h2><p>Create your own activity list.</p></div></div>
-        <article class="panel">
-          <h3>Add workout item</h3>
-          <form id="workoutForm" class="form-grid">
-            <label>Workout name<input id="workoutName" required></label>
-            <label>Duration<input id="workoutDuration" type="number" min="1" required></label>
-            <button class="primary-btn" type="submit">Add workout</button>
-          </form>
-        </article>
-        <article class="panel">
-          <div class="panel-heading"><h3>Your workout</h3><strong id="workoutTotal">0</strong></div>
-          <div id="workoutList"></div>
-          <button id="clearWorkout" class="secondary-btn">Clear workout</button>
-        </article>
+        <div class="page-intro">
+          <span class="eyebrow">BUILD YOUR ROUTINE</span>
+          <h1>Workout <span class="gradient-text">builder.</span></h1>
+          <p>Put together a balanced activity session that suits your day.</p>
+        </div>
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-heading"><h3>Add an activity</h3></div>
+            <form id="workoutForm" class="form-grid">
+              <label>Activity<input id="workoutName" required placeholder="Activity name"></label>
+              <label>Duration in minutes<input id="workoutDuration" type="number" min="1" max="180" required placeholder="10"></label>
+              <button class="btn btn-primary">＋ Add to routine</button>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><h3>Your routine</h3><button class="text-btn" id="clearWorkout">Clear all</button></div>
+            <div id="workoutList" class="entry-list"></div>
+            <div class="workout-total">Total planned time <strong id="workoutTotal">0 min</strong></div>
+          </article>
+        </div>
       </section>
 
       <!-- TIMER -->
       <section class="page" id="timer">
-        <div class="section-heading"><div><h2>Focus timer</h2><p>Use a simple countdown timer.</p></div></div>
+        <div class="page-intro">
+          <span class="eyebrow">TIME AT YOUR PACE</span>
+          <h1>Workout <span class="gradient-text">timer.</span></h1>
+          <p>Use this simple timer for an activity or a break.</p>
+        </div>
         <article class="panel timer-panel">
-          <div id="timerDisplay">00:00</div>
-          <div class="button-row">
-            <button id="timerStart" class="primary-btn">Start</button>
-            <button id="timerPause" class="secondary-btn">Pause</button>
-            <button id="timerReset" class="secondary-btn">Reset</button>
+          <div class="timer-display" id="timerDisplay">05:00</div>
+          <div class="timer-presets">
+            <button class="btn btn-secondary" data-minutes="1">1 min</button>
+            <button class="btn btn-secondary" data-minutes="5">5 min</button>
+            <button class="btn btn-secondary" data-minutes="10">10 min</button>
+            <button class="btn btn-secondary" data-minutes="15">15 min</button>
           </div>
-          <div class="button-row">
-            <button data-minutes="5">5 min</button>
-            <button data-minutes="10">10 min</button>
-            <button data-minutes="15">15 min</button>
-            <button data-minutes="25">25 min</button>
+          <div class="timer-controls">
+            <button class="btn btn-primary" id="timerStart">Start</button>
+            <button class="btn btn-secondary" id="timerPause">Pause</button>
+            <button class="btn btn-quiet" id="timerReset">Reset</button>
           </div>
         </article>
       </section>
 
       <!-- CHALLENGES -->
       <section class="page" id="challenges">
-        <div class="section-heading"><div><h2>Challenges</h2><p>Track your personal milestones.</p></div></div>
-        <div id="challengeGrid" class="content-grid"></div>
+        <div class="page-intro">
+          <span class="eyebrow">PERSONAL MILESTONES</span>
+          <h1>Friendly <span class="gradient-text">challenges.</span></h1>
+          <p>Optional ideas to help you explore healthy routines. Take breaks whenever needed.</p>
+        </div>
+        <div class="challenge-grid" id="challengeGrid"></div>
       </section>
 
-      <!-- MOOD -->
+      <!-- WELLNESS -->
       <section class="page" id="wellness">
-        <div class="section-heading"><div><h2>Mood journal</h2><p>Record how your day feels.</p></div></div>
-        <article class="panel">
-          <form id="moodForm" class="form-grid">
-            <label>How are you feeling?
-              <select id="moodSelect"><option>Great</option><option>Good</option><option>Okay</option><option>Tired</option><option>Stressed</option></select>
-            </label>
-            <label>Optional note<textarea id="moodNote"></textarea></label>
-            <button class="primary-btn" type="submit">Save mood</button>
-          </form>
-        </article>
-        <article class="panel"><h3>Mood history</h3><div id="moodHistory"></div></article>
+        <div class="page-intro">
+          <span class="eyebrow">CHECK IN WITH YOURSELF</span>
+          <h1>Daily <span class="gradient-text">check-in.</span></h1>
+          <p>Notice how you feel. There are no right or wrong answers.</p>
+        </div>
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-heading"><h3>How are you feeling today?</h3></div>
+            <form id="moodForm" class="form-grid">
+              <label>Mood
+                <select id="moodSelect">
+                  <option>😊 Happy</option><option>🙂 Good</option><option>😐 Okay</option>
+                  <option>😴 Tired</option><option>😟 Stressed</option>
+                </select>
+              </label>
+              <label>Optional note<textarea id="moodNote" rows="4" maxlength="300" placeholder="A thought you want to remember..."></textarea></label>
+              <button class="btn btn-primary">Save check-in</button>
+            </form>
+          </article>
+          <article class="panel accent-panel">
+            <span class="big-symbol">♡</span>
+            <span class="eyebrow">A GENTLE REMINDER</span>
+            <h2>Rest, fun and<br>free time matter.</h2>
+            <p>You do not need to be productive every moment. Your wellbeing is about balance, not perfection.</p>
+          </article>
+        </div>
+        <article class="panel"><div class="panel-heading"><h3>Check-in history</h3></div><div id="moodHistory" class="entry-list"></div></article>
       </section>
 
       <!-- WATER -->
       <section class="page" id="water">
-        <div class="section-heading"><div><h2>Water tracker</h2><p>Record your water intake.</p></div></div>
-        <article class="panel">
+        <div class="page-intro">
+          <span class="eyebrow">A SIMPLE DAILY LOG</span>
+          <h1>Water <span class="gradient-text">tracker.</span></h1>
+          <p>Record drinks as you have them. This is a log, not a required target.</p>
+        </div>
+        <article class="panel water-panel">
+          <div class="water-graphic">♧</div>
           <div class="water-total"><strong id="waterTotal">0</strong><span>ml recorded today</span></div>
-          <div class="button-row">
-            <button data-water="150">＋150 ml</button>
-            <button data-water="250">＋250 ml</button>
-            <button data-water="350">＋350 ml</button>
-            <button data-water="500">＋500 ml</button>
-            <button id="waterUndo" class="secondary-btn">Undo last entry</button>
+          <div class="water-actions">
+            <button class="btn btn-primary" data-water="150">＋ 150 ml</button>
+            <button class="btn btn-secondary" data-water="250">＋ 250 ml</button>
+            <button class="btn btn-secondary" data-water="350">＋ 350 ml</button>
+            <button class="btn btn-quiet" id="waterUndo">Undo last</button>
           </div>
+          <p class="muted">Your hydration needs vary. Use this only as a personal record.</p>
         </article>
       </section>
 
       <!-- SLEEP -->
       <section class="page" id="sleep">
-        <div class="section-heading"><div><h2>Sleep journal</h2><p>Keep a record of your sleep.</p></div></div>
+        <div class="page-intro">
+          <span class="eyebrow">REST IS PART OF WELLNESS</span>
+          <h1>Sleep <span class="gradient-text">journal.</span></h1>
+          <p>Keep a simple record of your rest.</p>
+        </div>
         <article class="panel">
+          <div class="panel-heading"><h3>Record a sleep entry</h3></div>
           <form id="sleepForm" class="form-grid">
-            <label>Hours slept<input id="sleepHours" type="number" min="0" max="24" step="0.5" required></label>
-            <label>How did you feel?
-              <select id="sleepFeeling"><option>Rested</option><option>Okay</option><option>Tired</option></select>
+            <label>Hours slept<input id="sleepHours" type="number" min="0" max="24" step=".5" required placeholder="e.g. 8"></label>
+            <label>How rested do you feel?
+              <select id="sleepFeeling"><option>Well rested</option><option>Okay</option><option>A little tired</option><option>Very tired</option></select>
             </label>
-            <label>Note<textarea id="sleepNote"></textarea></label>
-            <button class="primary-btn" type="submit">Save sleep record</button>
+            <label>Optional note<textarea id="sleepNote" rows="3" maxlength="200" placeholder="Anything you want to remember?"></textarea></label>
+            <button class="btn btn-primary">Save sleep entry</button>
           </form>
         </article>
-        <article class="panel"><h3>Sleep history</h3><div id="sleepHistory"></div></article>
+        <article class="panel"><div class="panel-heading"><h3>Sleep history</h3></div><div id="sleepHistory" class="entry-list"></div></article>
       </section>
 
       <!-- HABITS -->
       <section class="page" id="habits">
-        <div class="section-heading"><div><h2>Habit tracker</h2><p>Create and check off daily habits.</p></div></div>
+        <div class="page-intro">
+          <span class="eyebrow">SMALL STEPS, EVERY DAY</span>
+          <h1>Habit <span class="gradient-text">tracker.</span></h1>
+          <p>Add helpful routines and tick them off when completed.</p>
+        </div>
         <article class="panel">
           <form id="habitForm" class="inline-form">
-            <input id="habitInput" placeholder="Add a new habit..." required>
-            <button class="primary-btn" type="submit">Add habit</button>
+            <input id="habitInput" required maxlength="50" placeholder="Add a habit...">
+            <button class="btn btn-primary">＋ Add habit</button>
           </form>
-          <p id="habitCount">0/0 completed</p>
-          <div id="habitList"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">TODAY'S ROUTINE</span><h3>My habits</h3></div><span class="tag" id="habitCount">0 DONE</span></div>
+          <div id="habitList" class="habit-list"></div>
         </article>
       </section>
 
       <!-- BREATHING -->
       <section class="page" id="breathing">
-        <div class="section-heading"><div><h2>Breathing guide</h2><p>A simple paced breathing exercise.</p></div></div>
+        <div class="page-intro">
+          <span class="eyebrow">A MOMENT FOR YOURSELF</span>
+          <h1>Breathing <span class="gradient-text">space.</span></h1>
+          <p>Try a comfortable breathing pause. Stop if you feel dizzy or uncomfortable.</p>
+        </div>
         <article class="panel breathing-panel">
-          <div id="breathOrb">◎</div>
-          <h2 id="breathText">Ready</h2>
-          <p id="breathHint">Press start when you are ready.</p>
-          <div class="button-row">
-            <button id="breathStart" class="primary-btn">Start</button>
-            <button id="breathStop" class="secondary-btn">Stop</button>
+          <div class="breath-orb" id="breathOrb"><span id="breathText">Ready?</span></div>
+          <p id="breathHint" class="muted">Start when you feel comfortable.</p>
+          <div class="timer-controls">
+            <button class="btn btn-primary" id="breathStart">Start guide</button>
+            <button class="btn btn-secondary" id="breathStop">Stop</button>
           </div>
         </article>
       </section>
 
       <!-- PLANNER -->
       <section class="page" id="planner">
-        <div class="section-heading"><div><h2>Planner</h2><p>Organise your upcoming plans.</p></div></div>
+        <div class="page-intro">
+          <span class="eyebrow">PLAN A BALANCED WEEK</span>
+          <h1>Weekly <span class="gradient-text">planner.</span></h1>
+          <p>Make room for school, activities, breaks and fun.</p>
+        </div>
         <article class="panel">
-          <form id="planForm" class="form-grid">
-            <label>Plan title<input id="planTitle" required></label>
-            <label>Date<input id="planDay" type="date" required></label>
-            <label>Time<input id="planTime" type="time"></label>
-            <button class="primary-btn" type="submit">Add plan</button>
+          <form id="planForm" class="inline-form">
+            <input id="planTitle" required maxlength="65" placeholder="Add a plan...">
+            <select id="planDay">
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+            <input id="planTime" type="time">
+            <button class="btn btn-primary">＋ Add plan</button>
           </form>
         </article>
-        <article class="panel"><h3>Your plans</h3><div id="plannerGrid"></div></article>
+        <div class="week-grid" id="plannerGrid"></div>
       </section>
 
       <!-- TASKS -->
       <section class="page" id="tasks">
-        <div class="section-heading"><div><h2>Tasks</h2><p>Manage your personal checklist.</p></div></div>
+        <div class="page-intro">
+          <span class="eyebrow">KEEP THINGS ORGANISED</span>
+          <h1>Task <span class="gradient-text">manager.</span></h1>
+          <p>Keep track of everyday tasks and reminders.</p>
+        </div>
         <article class="panel">
           <form id="taskForm" class="inline-form">
-            <input id="taskInput" placeholder="Write a task..." required>
-            <button class="primary-btn" type="submit">Add task</button>
+            <input id="taskInput" required maxlength="90" placeholder="What would you like to do?">
+            <button class="btn btn-primary">＋ Add task</button>
           </form>
-          <p id="taskCount">0/0 completed</p>
-          <div id="taskList"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><h3>My tasks</h3><span class="tag" id="taskCount">0 TASKS</span></div>
+          <div id="taskList" class="habit-list"></div>
         </article>
       </section>
 
       <!-- ANALYTICS -->
       <section class="page" id="analytics">
-        <div class="section-heading"><div><h2>Analytics</h2><p>Insights calculated from your saved records.</p></div></div>
-        <div class="stats-grid">
-          <article class="stat-card"><span>SESSIONS</span><strong id="analyticsSessions">0</strong></article>
-          <article class="stat-card"><span>MINUTES</span><strong id="analyticsMinutes">0</strong></article>
-          <article class="stat-card"><span>AVERAGE</span><strong id="analyticsAverage">0</strong></article>
-          <article class="stat-card"><span>HABITS</span><strong id="analyticsHabits">0/0</strong></article>
+        <div class="page-intro">
+          <span class="eyebrow">YOUR PERSONAL RECORDS</span>
+          <h1>Progress <span class="gradient-text">analytics.</span></h1>
+          <p>A summary of the activities you have entered into FitTrack.</p>
         </div>
-        <article class="panel"><h3>Weekly activity</h3><div id="analyticsChart" class="chart-area"></div></article>
-        <article class="panel"><h3>Activity breakdown</h3><div id="typeBreakdown"></div></article>
+        <div class="stats-grid">
+          <article class="stat-card"><small>TOTAL SESSIONS</small><strong id="analyticsSessions">0</strong></article>
+          <article class="stat-card"><small>TOTAL MINUTES</small><strong id="analyticsMinutes">0</strong></article>
+          <article class="stat-card"><small>AVERAGE SESSION</small><strong id="analyticsAverage">0</strong></article>
+          <article class="stat-card"><small>HABITS TODAY</small><strong id="analyticsHabits">0</strong></article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">LAST SEVEN DAYS</span><h3>Activity minutes</h3></div></div>
+          <div class="chart large-chart" id="analyticsChart"></div>
+        </article>
+        <article class="panel"><div class="panel-heading"><h3>Activity breakdown</h3></div><div id="typeBreakdown" class="breakdown-list"></div></article>
       </section>
 
       <!-- ACHIEVEMENTS -->
       <section class="page" id="achievements">
-        <div class="section-heading"><div><h2>Achievements</h2><p>Milestones based on your real records.</p></div></div>
-        <div id="achievementGrid" class="content-grid"></div>
+        <div class="page-intro">
+          <span class="eyebrow">CELEBRATE YOUR PROGRESS</span>
+          <h1>Your <span class="gradient-text">achievements.</span></h1>
+          <p>Milestones are based on records saved in this app.</p>
+        </div>
+        <div class="achievement-grid" id="achievementGrid"></div>
       </section>
 
       <!-- PREMIUM -->
       <section class="page" id="premium">
-        <div class="section-heading"><div><h2>FitTrack Premium</h2><p>Premium features and future plans.</p></div></div>
-        <article class="panel premium-panel">
-          <span class="eyebrow">PREMIUM EDITION</span>
-          <h2>More insights. More organisation.</h2>
-          <p>This page describes planned premium tools. No payments are processed here.</p>
-          <h2>₹99 / month</h2>
-          <p>Demo pricing only. No purchase button is connected.</p>
-        </article>
+        <div class="page-intro">
+          <span class="eyebrow">FITTRACK PLUS</span>
+          <h1>More room to <span class="gradient-text">grow.</span></h1>
+          <p>Extra tools for organising your movement, routines and progress.</p>
+        </div>
+
+        <div class="premium-banner" style="align-items:flex-start;gap:22px;flex-wrap:wrap;">
+          <span class="premium-star">✦</span>
+          <div style="flex:1;min-width:220px;">
+            <span class="eyebrow">FITTRACK PREMIUM</span>
+            <h2>Make more of your routine.</h2>
+            <p>Explore additional planning, customisation and progress tools while keeping the core FitTrack experience free.</p>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:18px;">
+              <strong style="font:800 38px Manrope,sans-serif;color:#fff;">₹99</strong>
+              <span style="color:#aeb8d7;font-size:13px;">/ month</span>
+            </div>
+            <button class="btn btn-primary" type="button" disabled aria-disabled="true" style="opacity:.75;cursor:not-allowed;margin-top:12px;">Subscription coming soon</button>
+            <p style="font-size:11px;margin-top:10px;">No payment is being collected. Premium checkout is not active yet.</p>
+          </div>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">PREMIUM BENEFITS</span><h2>More ways to make it yours</h2></div></div>
+        <div class="premium-grid">
+          <article class="panel premium-card"><span>01</span><h3>Advanced analytics</h3><p>Explore longer-term activity summaries and helpful trends.</p><small>PLANNED PREMIUM FEATURE</small></article>
+          <article class="panel premium-card"><span>02</span><h3>Custom themes</h3><p>Choose additional dashboard looks and colour options.</p><small>PLANNED PREMIUM FEATURE</small></article>
+          <article class="panel premium-card"><span>03</span><h3>Extra workout plans</h3><p>Browse more activity ideas and build a routine that suits you.</p><small>PLANNED PREMIUM FEATURE</small></article>
+          <article class="panel premium-card"><span>04</span><h3>Smart planner tools</h3><p>Organise activities and personal goals in one place.</p><small>PLANNED PREMIUM FEATURE</small></article>
+          <article class="panel premium-card"><span>05</span><h3>Progress reports</h3><p>Get clearer summaries of the information you choose to track.</p><small>PLANNED PREMIUM FEATURE</small></article>
+          <article class="panel premium-card"><span>06</span><h3>Profile customisation</h3><p>Give your FitTrack workspace a more personal feel.</p><small>PLANNED PREMIUM FEATURE</small></article>
+        </div>
+        <p class="muted fine-print">The ₹99/month plan is a preview. Features and recurring billing are not active. Your existing free features remain available.</p>
       </section>
 
       <!-- SETTINGS -->
       <section class="page" id="settings">
-        <div class="section-heading"><div><h2>Settings</h2><p>Manage your profile and local data.</p></div></div>
-        <article class="panel">
-          <h3>Profile</h3>
-          <label>Display name<input id="displayName" placeholder="Your name"></label>
-          <button id="saveName" class="primary-btn">Save profile</button>
-        </article>
-        <article class="panel">
-          <h3>Appearance</h3>
-          <label>Theme
-            <select id="settingsTheme"><option value="dark">Dark</option><option value="light">Light</option></select>
-          </label>
-        </article>
-        <article class="panel">
-          <h3>Your data</h3>
-          <p>Export a backup or import a previous FitTrack backup.</p>
-          <div class="button-row">
-            <button id="exportData" class="secondary-btn">Export backup</button>
-            <label class="secondary-btn">Import backup<input id="importData" type="file" accept=".json" hidden></label>
-            <button id="resetData" class="danger-btn">Reset data</button>
+        <div class="page-intro">
+          <span class="eyebrow">PERSONALISE YOUR SPACE</span>
+          <h1>App <span class="gradient-text">settings.</span></h1>
+          <p>Manage your profile, appearance and saved information.</p>
+        </div>
+        <article class="panel settings-panel">
+          <div class="setting-row">
+            <div><b>Display name</b><p>Personalise your dashboard greeting.</p></div>
+            <div class="setting-control"><input id="displayName" maxlength="35" placeholder="Your name"><button class="btn btn-primary" id="saveName">Save</button></div>
+          </div>
+          <div class="setting-row">
+            <div><b>Appearance</b><p>Switch between dark and light themes.</p></div>
+            <button class="btn btn-secondary" id="settingsTheme">Toggle theme</button>
+          </div>
+          <div class="setting-row">
+            <div><b>Export your data</b><p>Download a backup of your FitTrack records.</p></div>
+            <button class="btn btn-secondary" id="exportData">↓ Export backup</button>
+          </div>
+          <div class="setting-row">
+            <div><b>Import backup</b><p>Restore a previously exported FitTrack JSON backup.</p></div>
+            <label class="btn btn-secondary file-label">Choose backup<input id="importData" type="file" accept="application/json"></label>
+          </div>
+          <div class="setting-row">
+            <div><b>Reset app data</b><p>Clear all FitTrack information stored in this browser.</p></div>
+            <button class="btn btn-danger" id="resetData">Reset data</button>
           </div>
         </article>
+        <div class="developer-card">
+          <div class="developer-mark">F+</div>
+          <div><b>FitTrack 2026</b><p>V5 STUDIO EDITION</p><small>Designed & developed by <strong>Shreyas Kamble</strong></small></div>
+        </div>
       </section>
 
+      <footer class="app-footer">
+        <span>FITTRACK <b>2026</b> · V5 STUDIO</span>
+        <span>YOUR JOURNEY. YOUR PACE.</span>
+        <span>Developed by <b>Shreyas Kamble</b></span>
+      </footer>
     </div>
-
-    <footer class="app-footer">
-      FitTrack 2026 · Developed by Shreyas Kamble
-    </footer>
   </main>
-</div>
 
-<div id="toast" class="toast"></div>
+  <div class="mobile-scrim" id="mobileScrim"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
 
 <script src="script.js"></script>
 </body>
