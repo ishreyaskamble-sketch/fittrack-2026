@@ -1231,3 +1231,56 @@ textarea { resize: vertical; line-height: 1.6; }
   .timer-panel { padding: 28px 12px; }
   .breakdown-row { grid-template-columns: 75px 1fr 30px; }
 }
+
+/* FITTRACK — LAYOUT FIX */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  width: 100%;
+  min-width: 0;
+}
+
+.sidebar {
+  width: 258px;
+}
+
+.main {
+  position: relative;
+  width: calc(100% - 258px);
+  min-width: 0;
+  margin-left: 258px;
+  overflow-x: hidden;
+}
+
+.content {
+  width: 100%;
+  max-width: 1500px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 34px clamp(18px, 3vw, 38px) 25px;
+}
+
+.welcome-row,
+.hero-panel,
+.dashboard-grid,
+.stats-grid,
+.quick-grid,
+.two-column {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .main {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .content {
+    padding: 23px 15px;
+  }
+}
